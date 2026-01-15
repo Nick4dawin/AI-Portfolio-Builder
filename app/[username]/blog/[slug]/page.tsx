@@ -11,14 +11,8 @@ import { format } from 'date-fns'
  * Displays individual blog post
  */
 
-export async function generateStaticParams({ params }: { params: { username: string } }) {
-    const data = await getUserPortfolio(params.username)
-    const posts = data.posts || []
-
-    return posts.map((post: any) => ({
-        slug: post.slug?.current,
-    }))
-}
+// Force dynamic rendering for multi-tenant blog posts
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({
     params

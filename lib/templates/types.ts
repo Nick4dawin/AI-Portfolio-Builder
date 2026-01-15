@@ -4,6 +4,8 @@
  * Defines interfaces for the portfolio template system
  */
 
+import type { PortfolioScore } from '../portfolio-score'
+
 export interface HeroProps {
     name: string
     tagline: string
@@ -113,6 +115,7 @@ export interface BlogProps {
 export interface NavProps {
     username: string
     sections?: string[]
+    portfolioScore?: PortfolioScore
 }
 
 /**

@@ -1,0 +1,12 @@
+app/layout.tsx(68,10): error TS2786: 'ClerkProvider' cannot be used as a JSX component.
+  Its return type 'Promise<React.JSX.Element>' is not a valid JSX element.
+    Type 'Promise<React.JSX.Element>' is missing the following properties from type 'ReactElement<any, any>': type, props, key
+components/templates/creative/CreativeSections.tsx(320,34): error TS2786: 'SkillIcon' cannot be used as a JSX component.
+  Its return type 'ReactNode' is not a valid JSX element.
+    Type 'undefined' is not assignable to type 'Element | null'.
+components/templates/modern/ModernSections.tsx(226,34): error TS2786: 'SkillIcon' cannot be used as a JSX component.
+  Its return type 'ReactNode' is not a valid JSX element.
+    Type 'undefined' is not assignable to type 'Element | null'.
+components/templates/professional/ProfessionalSkills.tsx(39,34): error TS2786: 'SkillIcon' cannot be used as a JSX component.
+  Its return type 'ReactNode' is not a valid JSX element.
+    Type 'undefined' is not assignable to type 'Element | null'.

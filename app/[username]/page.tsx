@@ -1,15 +1,16 @@
 import { getUserPortfolio } from '@/lib/sanity'
 import { getTemplate } from '@/lib/templates/registry'
-import dynamic from 'next/dynamic'
+import dynamicImport from 'next/dynamic'
 import { notFound } from 'next/navigation'
 import { calculatePortfolioScore } from '@/lib/portfolio-score'
 
 // Force dynamic rendering to always get fresh data
+export const dynamic = 'force-dynamic'
 export const dynamicParams = true
 export const revalidate = 0
 
 // Dynamically import client component
-const PortfolioAnalyzer = dynamic(
+const PortfolioAnalyzer = dynamicImport(
     () => import('@/components/PortfolioAnalyzer').then(mod => ({ default: mod.PortfolioAnalyzer })),
     { ssr: false }
 )

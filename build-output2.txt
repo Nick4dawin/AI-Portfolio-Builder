@@ -1,0 +1,19 @@
+  ▲ Next.js 14.2.35
+  - Environments: .env.local, .env
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+Failed to compile.
+
+./app/[username]/page.tsx:162:17
+Type error: Type 'PortfolioScore' is missing the following properties from type '{ totalScore: number; breakdown: Record<string, number>; completedSections: string[]; incompleteSections: string[]; suggestions: string[]; }': totalScore, breakdown, completedSections, incompleteSections, suggestions
+
+[0m [90m 160 |[39m             [33m<[39m[33mcomponents[39m[33m.[39m[33mNav[39m[0m
+[0m [90m 161 |[39m                 username[33m=[39m{profile[33m.[39mfullName [33m||[39m profile[33m.[39muser[33m?[39m[33m.[39mdisplayName [33m||[39m user[33m?[39m[33m.[39mdisplayName [33m||[39m username}[0m
+[0m[31m[1m>[22m[39m[90m 162 |[39m                 portfolioScore[33m=[39m{portfolioScore}[0m
+[0m [90m     |[39m                 [31m[1m^[22m[39m[0m
+[0m [90m 163 |[39m             [33m/[39m[33m>[39m[0m
+[0m [90m 164 |[39m             [33m<[39m[33mcomponents[39m[33m.[39m[33mHero[39m {[33m...[39mheroProps} [33m/[39m[33m>[39m[0m
+[0m [90m 165 |[39m             [33m<[39m[33mcomponents[39m[33m.[39m[33mAbout[39m {[33m...[39maboutProps} [33m/[39m[33m>[39m[0m
+Next.js build worker exited with code: 1 and signal: null

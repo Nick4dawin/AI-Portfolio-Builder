@@ -1,42 +1,65 @@
-# AI Landing Page Builder
+# Multi-Tenant Portfolio Builder
 
-A production-quality, AI-powered landing page builder built with Next.js, Tailwind CSS, and Payload CMS. This project demonstrates advanced frontend skills, modern UI/UX patterns, and real-world business architecture suitable for senior-level portfolios.
+A production-quality, multi-tenant portfolio builder platform that enables users to create, manage, and export stunning portfolio websites. Built with Next.js, Tailwind CSS, Sanity.io CMS, and featuring AI-powered content assistance. This platform demonstrates advanced frontend architecture, CMS integration, dynamic routing, and real-world SaaS patterns suitable for senior-level portfolios.
 
 ![Next.js](https://img.shields.io/badge/Next.js-14-black?style=flat-square&logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-38bdf8?style=flat-square&logo=tailwind-css)
-![Payload CMS](https://img.shields.io/badge/Payload-3-000000?style=flat-square)
+![Sanity.io](https://img.shields.io/badge/Sanity.io-3-F03E2F?style=flat-square&logo=sanity)
+![Clerk](https://img.shields.io/badge/Clerk-Auth-6C47FF?style=flat-square)
 
 ## ✨ Features
 
-### Landing Pages
-- 🎨 **Beautiful, Modern Design** - Premium SaaS-quality UI with professional aesthetics
-- 📱 **Fully Responsive** - Mobile-first design that looks great on all devices
-- ⚡ **Lightning Fast** - Built on Next.js 14 with optimized performance
-- 🎬 **Smooth Animations** - Subtle Framer Motion animations for engagement
-- 🎯 **Conversion Optimized** - Sections designed following proven best practices
+### Portfolio Management
+- 🎨 **Beautiful Portfolio Templates** - Multiple professional portfolio templates (Minimal, Creative, Professional, etc.)
+- 📱 **Fully Responsive** - Mobile-first design that looks stunning on all devices
+- ⚡ **Dynamic User Portfolios** - Each user gets their own portfolio at `/{username}`
+- 🎬 **Smooth Animations** - Framer Motion animations for engaging user experience
+- 🎯 **Portfolio Completeness Score** - Real-time tracking of profile completion with actionable suggestions
+- 📊 **Section Management** - Add, edit, and manage portfolio sections (About, Experience, Education, Skills, Projects, Testimonials)
 
-### CMS-Driven Architecture
-- 📝 **Flexible Content Management** - Payload CMS with intuitive admin panel
-- 🔧 **Reorderable Sections** - Drag-and-drop section ordering
-- 🎭 **5 Section Types** - Hero, Features, Pricing, Testimonials, CTA
-- 🖼️ **Media Management** - Image uploads with automatic optimization
-- 📊 **SEO Fields** - Built-in meta tags, Open Graph, and social sharing
+### Multi-Tenant Architecture
+- � **User Authentication** - Secure authentication with Clerk
+- 🗂️ **Document Filtering** - Automatic isolation of user data in Sanity CMS
+- 🎭 **Template Selection** - Users can choose and switch between different portfolio templates
+- 🖼️ **Custom Branding** - Upload logos, profile photos, and customize colors per portfolio
+- � **Real-time Updates** - Changes in CMS instantly reflect in portfolio pages
+
+### AI-Powered Content Assistance
+- 🤖 **AI Generation** - Google Gemini integration for generating professional content
+- ✍️ **Smart Suggestions** - ATS-optimized job descriptions and role summaries
+- 📝 **Content Enhancement** - Improve existing content with AI assistance
+- � **Multiple Content Types** - AI support for experience, education, projects, and skills
+
+### Export & Deployment
+- 📦 **Full Website Export** - Export complete, standalone portfolio websites as ZIP files
+- 🖼️ **Asset Bundling** - Automatically includes all images, stylesheets, and dependencies
+- 🚀 **Self-Contained** - Exported sites work without any backend (static HTML/CSS/JS)
+- ⚙️ **Template-Specific Exports** - Each template exports with its unique design system
+
+### CMS & Content Management
+- 📝 **Sanity.io CMS** - Powerful headless CMS with intuitive Studio interface  
+- 🔧 **Flexible Schemas** - Structured content types for all portfolio sections
+- 🖼️ **Media Management** - Image uploads with automatic optimization via Sanity CDN
+- 📊 **Document Validation** - Built-in validation for required fields and data integrity
+- 🔍 **Reference Management** - Link skills, technologies across projects and experiences
 
 ### Technical Excellence
 - 🔒 **Type-Safe** - Full TypeScript coverage with strict mode
 - ♿ **Accessible** - WCAG compliant with semantic HTML
-- 🚀 **SEO Optimized** - Server-side rendering, meta tags, sitemap ready
-- 🎨 **Design System** - Shadcn UI components with Tailwind
-- 📱 **Modern Stack** - Next.js App Router, React Server Components
+- 🚀 **SEO Optimized** - Server-side rendering, meta tags, Open Graph support
+- 🎨 **Design System** - Shadcn UI components with custom Tailwind configuration
+- 📱 **Modern Stack** - Next.js App Router, React Server Components, Sanity GROQ queries
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 
 - **Node.js** 18.17.0 or higher
-- **MongoDB** database (local or MongoDB Atlas)
-- **npm** or **yarn** package manager
+- **Sanity.io Account** (free tier available at [sanity.io](https://www.sanity.io))
+- **Clerk Account** (for authentication, free tier at [clerk.com](https://clerk.com))
+- **Google AI API Key** (optional, for AI features at [ai.google.dev](https://ai.google.dev))
+- **npm** or **pnpm** package manager
 
 ### Installation
 
@@ -48,98 +71,150 @@ cd "d:\Work\AI Landing"
 2. **Install Dependencies**
 ```bash
 npm install
+# or
+pnpm install
 ```
 
 3. **Environment Setup**
 
-Create a `.env` file in the root directory:
+Create a `.env.local` file in the root directory:
 
 ```bash
-# MongoDB Connection (get from MongoDB Atlas: https://cloud.mongodb.com)
-MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/ai-landing-builder
+# Clerk Authentication (get from https://dashboard.clerk.com)
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+CLERK_SECRET_KEY=sk_test_...
+NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
+NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
 
-# Payload Secret (generate with: openssl rand -base64 32)
-PAYLOAD_SECRET=your-super-secret-key-minimum-32-characters
+# Sanity Configuration (get from https://www.sanity.io/manage)
+NEXT_PUBLIC_SANITY_PROJECT_ID=your-project-id
+NEXT_PUBLIC_SANITY_DATASET=production
+SANITY_API_TOKEN=your-api-token
+
+# Google AI (optional, for AI content generation)
+GOOGLE_API_KEY=your-google-ai-api-key
 
 # Server URL
 NEXT_PUBLIC_SERVER_URL=http://localhost:3000
 ```
 
-4. **Start Development Server**
+4. **Set up Sanity Project**
+
+```bash
+# Login to Sanity
+npx sanity login
+
+# Initialize Sanity (if not already done)
+npx sanity init
+
+# Deploy Sanity Studio
+npx sanity deploy
+```
+
+5. **Start Development Server**
 ```bash
 npm run dev
 ```
 
-5. **Access the Application**
-- **Frontend:** http://localhost:3000
-- **CMS Admin:** http://localhost:3000/admin
+6. **Access the Application**
+- **Portfolio Homepage:** http://localhost:3000
+- **Sanity Studio (CMS):** http://localhost:3000/studio
+- **Sign In/Up:** http://localhost:3000/sign-in
+- **User Portfolio:** http://localhost:3000/{username} (after creating account)
 
 ## 📚 Project Structure
 
 ```
-ai-landing-builder/
-├── app/                          # Next.js App Router
-│   ├── [slug]/                   # Dynamic page routes
-│   │   └── page.tsx             # CMS-driven pages
-│   ├── api/                      # API routes
-│   │   └── [[...slug]]/         # Payload CMS API
-│   ├── layout.tsx               # Root layout with SEO
-│   ├── page.tsx                 # Homepage
-│   ├── globals.css              # Global styles + Tailwind
-│   └── not-found.tsx            # 404 page
-├── components/                   # React components
-│   ├── sections/                # Section components
-│   │   ├── HeroSection.tsx
-│   │   ├── FeaturesSection.tsx
-│   │   ├── PricingSection.tsx
-│   │   ├── TestimonialsSection.tsx
-│   │   └── CTASection.tsx
-│   ├── ui/                      # Shadcn UI components
+portfolio-builder/
+├── app/                           # Next.js App Router
+│   ├── [username]/                # Dynamic user portfolio routes
+│   │   ├── page.tsx              # User portfolio page with template rendering
+│   │   └── layout.tsx            # Portfolio layout wrapper
+│   ├── studio/                    # Sanity Studio route
+│   │   └── [[...index]]/         # Sanity Studio catchall
+│   ├── sign-in/                   # Authentication pages
+│   ├── sign-up/
+│   ├── api/                       # API routes
+│   │   ├── clerk/                # Clerk webhook handlers
+│   │   ├── ai/                   # AI content generation endpoints
+│   │   └── export/               # Portfolio export functionality
+│   ├── layout.tsx                # Root layout with providers
+│   ├── page.tsx                  # Homepage/dashboard
+│   └── globals.css               # Global styles + Tailwind
+├── components/                    # React components
+│   ├── templates/                # Portfolio templates
+│   │   ├── minimal/             # Minimal template
+│   │   ├── creative/            # Creative template
+│   │   ├── professional/        # Professional template
+│   │   └── modern/              # Modern template
+│   ├── portfolio/                # Portfolio-specific components
+│   │   ├── PortfolioScore.tsx
+│   │   ├── SectionManager.tsx
+│   │   └── ExportButton.tsx
+│   ├── ui/                       # Shadcn UI components
 │   │   ├── button.tsx
 │   │   ├── card.tsx
-│   │   └── badge.tsx
-│   └── SectionRenderer.tsx      # Dynamic section renderer
-├── payload/                      # Payload CMS configuration
-│   ├── collections/             # CMS collections
-│   │   ├── Pages.ts            # Page collection
-│   │   └── Media.ts            # Media/uploads
-│   └── blocks/                  # Section blocks
-│       ├── Hero.ts
-│       ├── Features.ts
-│       ├── Pricing.ts
-│       ├── Testimonials.ts
-│       └── CTA.ts
-├── lib/                         # Utility functions
-│   └── utils.ts                # Helpers (cn, formatDate, etc.)
-└── payload.config.ts           # Payload CMS config
+│   │   ├── dialog.tsx
+│   │   └── form.tsx
+│   └── Navigation.tsx            # Global navigation
+├── sanity/                        # Sanity CMS configuration
+│   ├── schemas/                  # Content schemas
+│   │   ├── user.ts              # User profile schema
+│   │   ├── experience.ts        # Work experience
+│   │   ├── education.ts         # Education
+│   │   ├── project.ts           # Projects
+│   │   ├── skill.ts             # Skills
+│   │   ├── testimonial.ts       # Testimonials
+│   │   └── settings.ts          # Portfolio settings
+│   ├── lib/                      # Sanity utilities
+│   │   ├── client.ts            # Sanity client configuration
+│   │   ├── queries.ts           # GROQ queries
+│   │   ├── documentFiltering.ts # Multi-tenant data filtering
+│   │   └── image.ts             # Image URL builder
+│   └── structure/                # Studio structure
+├── lib/                          # Utility functions
+│   ├── export-utils.ts          # Portfolio export logic
+│   ├── portfolio-score.ts       # Completeness calculation
+│   ├── ai-generator.ts          # AI content generation
+│   └── utils.ts                 # General helpers
+├── scripts/                      # Utility scripts
+│   └── migrate-existing-documents.ts  # Data migration
+└── sanity.config.ts             # Sanity Studio configuration
 ```
 
-## 🎨 Section Components
+## 🎨 Portfolio Templates
 
-### Hero Section
-Large, attention-grabbing section with headline, subheadline, and CTAs. Supports gradient, dark, and light themes.
+### Minimal Template
+Clean, minimalist design focused on content readability. Perfect for developers and designers who want their work to speak for itself.
 
-**Fields:** Headline, Subheadline, Primary CTA, Secondary CTA, Background Image, Theme
+**Features:** Clean typography, ample whitespace, subtle animations, mobile-optimized
 
-### Features Section
-Grid layout showcasing product features with icons, titles, and descriptions. Supports 2, 3, or 4 column layouts.
+### Creative Template  
+Bold, vibrant design with eye-catching visuals and dynamic layouts. Ideal for creatives, designers, and artists.
 
-**Fields:** Heading, Subheading, Features Array (Icon, Title, Description), Layout
+**Features:** Color gradients, animated sections, grid layouts, visual hierarchy
 
-### Pricing Section
-Professional pricing table with highlighted tiers, feature lists, and CTAs.
+### Professional Template
+Traditional, business-oriented design with professional aesthetics. Best for corporate professionals and executives.
 
-**Fields:** Heading, Subheading, Pricing Tiers (Name, Price, Features, Highlight, CTA)
+**Features:** Classic layout, professional color scheme, structured sections, resume-like format
 
-### Testimonials Section
-Customer testimonials with avatars, ratings, and company information. Grid or carousel layout.
+### Modern Template
+Contemporary design with glassmorphism effects and modern UI patterns. Great for tech professionals and innovators.
 
-**Fields:** Heading, Subheading, Testimonials (Quote, Author, Role, Company, Avatar, Rating)
+**Features:** Glass effects, gradient backgrounds, smooth transitions, modern card layouts
 
-### CTA Section
-Conversion-focused section with bold headline and action button. Multiple theme options.
+## 📊 Portfolio Sections
 
-**Fields:** Headline, Description, Button Text/Link, Secondary Button, Theme
+Each template supports the following customizable sections:
+
+- **About** - Personal introduction, bio, and professional summary
+- **Experience** - Work history with company details, dates, and achievements
+- **Education** - Academic background and certifications
+- **Skills** - Technical skills, tools, and proficiency levels
+- **Projects** - Portfolio projects with descriptions, images, and links
+- **Testimonials** - Client and colleague recommendations
+- **Contact** - Contact information and social links
 
 ## 🛠️ Tech Stack
 
@@ -150,50 +225,64 @@ Conversion-focused section with bold headline and action button. Multiple theme 
 | **Styling** | Tailwind CSS | Utility-first CSS framework |
 | **Components** | Shadcn UI | High-quality React components |
 | **Animations** | Framer Motion | Smooth, performant animations |
-| **CMS** | Payload CMS | Modern, code-first headless CMS |
-| **Database** | MongoDB | Flexible NoSQL database |
-| **Icons** | Lucide React | Beautiful, consistent icon set |
+| **CMS** | Sanity.io | Structured content platform with Studio |
+| **Authentication** | Clerk | User authentication and management |
+| **AI** | Google Gemini | AI-powered content generation |
+| **Icons** | Lucide React, Simple Icons | Beautiful, consistent icon sets |
+| **Utilities** | JSZip, Mammoth, pdf2json | File handling and export |
 
 ## 📖 Usage Guide
 
-### Creating a New Landing Page
+### Creating Your Portfolio
 
-1. **Access Admin Panel**
-   - Navigate to http://localhost:3000/admin
-   - Create an account on first visit
+1. **Sign Up**
+   - Navigate to http://localhost:3000/sign-up
+   - Create your account with Clerk authentication
+   - Choose a unique username (this becomes your portfolio URL)
 
-2. **Create a New Page**
-   - Click "Pages" → "Create New"
-   - Enter page title and URL slug
-   - Fill in SEO metadata (title, description, OG image)
+2. **Access Sanity Studio**
+   - After signing in, go to http://localhost:3000/studio
+   - You'll see your personalized content management interface
+   - Only your documents are visible (multi-tenant isolation)
 
-3. **Add Sections**
-   - Click "Add Section" and choose a block type
-   - Fill in the section content
-   - Drag to reorder sections
-   - Preview as you build
+3. **Build Your Profile**
+   - Click "User" to edit your basic profile information
+   - Add your name, title, bio, profile photo, and resume
+   - Set your portfolio template (Minimal, Creative, Professional, Modern)
+   - Configure social links and contact information
 
-4. **Publish**
-   - Save as draft to preview
-   - Click "Publish" when ready
-   - Page will be live at `/{your-slug}`
+4. **Add Content**
+   - **Experience:** Add your work history with company details and achievements
+   - **Education:** Include your academic background and certifications
+   - **Projects:** Showcase your portfolio projects with images and links
+   - **Skills:** List your technical skills and expertise
+   - **Testimonials:** Add client or colleague recommendations
 
-### Section Recommendations
+5. **Monitor Completion**
+   - View your portfolio at http://localhost:3000/{your-username}
+   - Check the Portfolio Completeness Score in the header
+   - Follow suggestions to improve your profile completeness
 
-**Effective Landing Page Structure:**
-1. **Hero** - Grab attention immediately
-2. **Features** - Explain value proposition
-3. **Testimonials** - Build trust with social proof
-4. **Pricing** - Present clear options
-5. **CTA** - Drive conversion
+6. **Use AI Assistance** (Optional)
+   - In Sanity Studio, use AI buttons to generate content
+   - Get ATS-optimized job descriptions
+   - Generate professional summaries and descriptions
+   - Enhance existing content with AI suggestions
+
+7. **Export Your Portfolio**
+   - Click the "Export Portfolio" button on your portfolio page
+   - Download a complete, standalone website as a ZIP file
+   - Includes all HTML, CSS, JavaScript, and images
+   - Deploy anywhere (GitHub Pages, Netlify, Vercel, etc.)
 
 ### Best Practices
 
-- **Headlines:** 5-10 words, clear value proposition
-- **CTAs:** Action-oriented language ("Start Free Trial" vs "Submit")
-- **Features:** 3-6 items for optimal scanning
-- **Testimonials:** Use real photos and full names
-- **Pricing:** 2-4 tiers maximum
+- **Profile Photo:** Use a professional, high-quality headshot
+- **Bio:** Keep it concise (2-3 paragraphs) and highlight key achievements
+- **Experience:** Use action verbs and quantify achievements
+- **Projects:** Include live demos and GitHub links when possible
+- **Skills:** Organize by proficiency level or category
+- **Testimonials:** Use full names and companies for credibility
 
 ## 🚀 Deployment
 
@@ -212,22 +301,41 @@ git push -u origin main
    - Visit https://vercel.com/new
    - Import your GitHub repository
    - Add environment variables:
-     - `MONGODB_URI`
-     - `PAYLOAD_SECRET`
+     - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
+     - `CLERK_SECRET_KEY`
+     - `NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in`
+     - `NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up`
+     - `NEXT_PUBLIC_SANITY_PROJECT_ID`
+     - `NEXT_PUBLIC_SANITY_DATASET=production`
+     - `SANITY_API_TOKEN`
+     - `GOOGLE_API_KEY` (optional)
      - `NEXT_PUBLIC_SERVER_URL` (will be your Vercel URL)
    - Deploy!
 
-3. **MongoDB Atlas Setup**
-   - Create account at https://cloud.mongodb.com
-   - Create new cluster (free tier available)
-   - Get connection string
-   - Add to Vercel environment variables
+3. **Sanity Production Setup**
+   - Your Sanity project is already cloud-hosted
+   - Update CORS origins in Sanity dashboard to include Vercel URL
+   - Deploy Studio: `npx sanity deploy`
+   - Access Studio at `https://your-project.sanity.studio`
 
-### Alternative: Railway
+4. **Clerk Production Setup**
+   - Update Clerk dashboard with production URLs
+   - Set allowed callback URLs to your Vercel domain
+   - Configure webhook endpoints if using user sync
 
-1. Deploy both Next.js and MongoDB on Railway
-2. Set environment variables in Railway dashboard
-3. Railway provides automatic deployments
+### Alternative Hosting
+
+**Netlify:**
+- Similar process to Vercel
+- Add environment variables in Netlify dashboard
+- Build command: `npm run build`
+- Publish directory: `.next`
+
+**Self-Hosted:**
+- Build: `npm run build`
+- Start: `npm run start`
+- Requires Node.js server
+- Set environment variables on your server
 
 ## 🔧 Development
 
@@ -241,61 +349,82 @@ npm run lint         # Run ESLint
 npm run type-check   # Check TypeScript types
 ```
 
-### Adding a New Section Type
+### Adding a New Portfolio Template
 
-1. **Create Block Schema** in `payload/blocks/YourBlock.ts`
-2. **Add to Pages Collection** in `payload/collections/Pages.ts`
-3. **Create Component** in `components/sections/YourSection.tsx`
-4. **Update Renderer** in `components/SectionRenderer.tsx`
+1. **Create Template Component** in `components/templates/your-template/`
+2. **Implement Required Sections** (About, Experience, Education, Skills, Projects)
+3. **Add Template Styles** using Tailwind CSS
+4. **Register Template** in the template selection logic
+5. **Add Export Support** in `lib/export-utils.ts`
+
+### Customizing Sanity Schemas
+
+1. **Edit Schema Files** in `sanity/schemas/`
+2. **Update TypeScript Types** by regenerating types
+3. **Test in Sanity Studio** at `/studio`
+4. **Update Queries** in `sanity/lib/queries.ts` if needed
 
 ### Customizing Design
 
-- **Colors:** Edit `tailwind.config.ts` and `app/globals.css`
-- **Fonts:** Change in `app/layout.tsx`
-- **Components:** Modify files in `components/ui/`
+- **Colors:** Edit `tailwind.config.ts`
+- **Global Styles:** Modify `app/globals.css`
+- **Components:** Update files in `components/ui/`
+- **Templates:** Customize individual templates in `components/templates/`
 
 ## 🎯 Design Decisions
 
 ### Why Next.js App Router?
 - Server Components for better performance
 - Built-in SEO with metadata API
-- Simplified data fetching
-- Automatic code splitting
+- Dynamic routing for user portfolios (`/[username]`)
+- Automatic code splitting and optimization
 
-### Why Payload CMS?
-- Code-first approach (no GUI setup)
-- Type-safe with TypeScript
-- Modern admin UI
-- Flexible block-based content
+### Why Sanity.io?
+- Real-time collaboration and content management
+- Powerful GROQ query language
+- Built-in image CDN with automatic optimization
+- Excellent TypeScript support
+- Portable Text for rich content editing
+- Multi-tenant document filtering capabilities
 
-### Why Tailwind CSS?
-- Rapid development with utilities
-- Consistent design system
-- Small production bundle
-- Easy responsive design
+### Why Clerk Authentication?
+- Production-ready authentication out of the box
+- User management with webhooks for sync
+- Social login support
+- Secure session management
+- Easy integration with Next.js
+
+### Why Google Gemini AI?
+- Cost-effective AI generation
+- Fast response times
+- Good context understanding for professional content
+- Easy integration with simple API
 
 ### Architecture Highlights
 
-- **Server-Side Rendering:** SEO-friendly, fast initial load
-- **Static Generation:** Pre-render pages at build time
-- **Type Safety:** End-to-end TypeScript coverage
-- **Component Reusability:** Shadcn UI base + custom sections
-- **Performance:** Image optimization, code splitting, lazy loading
+- **Multi-Tenant Isolation:** Document-level filtering ensures users only see their own data
+- **Template System:** Modular template architecture allows easy addition of new designs
+- **Export Functionality:** Complete static site generation with asset bundling
+- **Portfolio Score:** Gamified completion tracking encourages profile optimization  
+- **Type Safety:** End-to-end TypeScript from database to UI
+- **Performance:** Server-side rendering, image optimization, lazy loading
 
 ## 📊 Performance
 
 ### Lighthouse Scores (Target)
-- **Performance:** 95+
+- **Performance:** 90+
 - **Accessibility:** 100
 - **Best Practices:** 100
 - **SEO:** 100
 
 ### Optimizations
 - Next.js Image component for automatic optimization
+- Sanity CDN for fast image delivery
 - Lazy loading for images and sections
 - Font optimization with next/font
 - Tree-shaking for minimal bundle size
 - Server Components reduce client JavaScript
+- Static export for zero server cost deployment
 
 ## 🤝 Contributing
 
@@ -314,16 +443,22 @@ MIT License - feel free to use for your own projects!
 
 For questions or issues:
 - Open an issue on GitHub
-- Check the [Architecture Documentation](./ARCHITECTURE.md)
-- Review Payload CMS docs: https://payloadcms.com/docs
+- Check the documentation files:
+  - [CMS Guide](./CMS_GUIDE.md)
+  - [Architecture](./ARCHITECTURE.md)
+  - [Deployment Guide](./DEPLOYMENT.md)
+- Review Sanity.io docs: https://www.sanity.io/docs
+- Review Clerk docs: https://clerk.com/docs
 
 ## 🎓 Learning Resources
 
 - [Next.js Documentation](https://nextjs.org/docs)
-- [Payload CMS Documentation](https://payloadcms.com/docs)
+- [Sanity.io Documentation](https://www.sanity.io/docs)
+- [Clerk Authentication](https://clerk.com/docs)
 - [Tailwind CSS Documentation](https://tailwindcss.com/docs)
 - [Shadcn UI Documentation](https://ui.shadcn.com)
+- [Google AI Documentation](https://ai.google.dev/docs)
 
 ---
 
-**Built with ❤️ using Next.js, Tailwind CSS, and Payload CMS**
+**Built with ❤️ using Next.js, Sanity.io, Clerk, and Tailwind CSS**

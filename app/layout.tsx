@@ -1,7 +1,6 @@
 import './globals.css'
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
-import { ClerkProvider } from '@clerk/nextjs'
 import { Toaster } from 'sonner'
 
 /**
@@ -65,13 +64,11 @@ export default function RootLayout({
     children: React.ReactNode
 }) {
     return (
-        <ClerkProvider>
-            <html lang="en" className={inter.variable} suppressHydrationWarning>
-                <body className="min-h-screen antialiased">
-                    {children}
-                    <Toaster position="top-right" richColors />
-                </body>
-            </html>
-        </ClerkProvider>
+        <html lang="en" className={inter.variable} suppressHydrationWarning>
+            <body className="min-h-screen antialiased">
+                {children}
+                <Toaster position="top-right" richColors />
+            </body>
+        </html>
     )
 }

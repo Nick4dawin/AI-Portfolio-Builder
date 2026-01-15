@@ -11,7 +11,7 @@ if (!process.env.GOOGLE_GEMINI_API_KEY) {
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_GEMINI_API_KEY)
 const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' })
 
-function useMarkdown(text: string) {
+function convertToPortableText(text: string) {
     if (!text) return []
     return [
         {
@@ -172,7 +172,7 @@ export async function POST(req: NextRequest) {
                     user: userRef,
                     title: proj.name,
                     slug: { _type: 'slug', current: proj.name.toLowerCase().replace(/\s+/g, '-') + '-' + Math.random().toString(36).substring(7) },
-                    description: useMarkdown(proj.description),
+                    description: convertToPortableText(proj.description),
                     shortDescription: proj.description?.substring(0, 200),
                     technologies: proj.technologies,
                     liveUrl: proj.link

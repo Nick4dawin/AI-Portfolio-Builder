@@ -100,7 +100,7 @@ export async function POST(req: NextRequest) {
                     title: proj.name,
                     slug: { _type: 'slug', current: proj.name.toLowerCase().replace(/\s+/g, '-') + '-' + Math.random().toString(36).substring(7) },
                     shortDescription: proj.description?.substring(0, 200),
-                    description: useMarkdown(proj.description), // Convert to blocks if needed, sticking to string for now if schema allows plain text? 
+                    description: convertToPortableText(proj.description), // Convert to blocks if needed, sticking to string for now if schema allows plain text? 
                     // Wait, project description is likely Portable Text block array.
                     // For simplicity, we'll put it in a simple block.
                     technologies: proj.technologies,
@@ -130,7 +130,7 @@ export async function POST(req: NextRequest) {
     }
 }
 
-function useMarkdown(text: string) {
+function convertToPortableText(text: string) {
     if (!text) return []
     return [
         {

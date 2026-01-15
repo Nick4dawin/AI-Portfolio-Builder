@@ -10,6 +10,8 @@ import { getUserPortfolio, getUserByClerkId } from '@/lib/sanity'
 import { DeletePortfolio } from '@/components/DeletePortfolio'
 import { DashboardCards } from '@/components/DashboardCards'
 
+export const dynamic = 'force-dynamic'
+
 export default async function DashboardPage() {
     const { userId } = await auth()
 

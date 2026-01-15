@@ -1,6 +1,8 @@
 import { Navigation } from '@/components/Navigation'
 import { UserButton } from '@clerk/nextjs'
 
+export const dynamic = 'force-dynamic'
+
 export default function DashboardLayout({
     children,
 }: {

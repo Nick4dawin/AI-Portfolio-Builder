@@ -26,7 +26,7 @@ export function ProfessionalSkills({ skills }: SkillsProps) {
 
                 <div className="flex flex-wrap gap-4 justify-center max-w-5xl mx-auto">
                     {skills.map((skill, idx) => {
-                        const SkillIcon = getSkillIcon(skill.name)
+                        const SkillIcon: React.ComponentType<{ className?: string }> = getSkillIcon(skill.name) as any
                         return (
                             <motion.div
                                 key={idx}
