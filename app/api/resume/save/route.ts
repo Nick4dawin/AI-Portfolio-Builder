@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth, currentUser } from '@clerk/nextjs/server'
-import { createSanityUser, adminClient } from '@/lib/sanity-admin'
+import { connectDB } from '@/lib/mongodb'
+import User from '@/lib/models/User'
+import Project from '@/lib/models/Project'
+import Experience from '@/lib/models/Experience'
+import Education from '@/lib/models/Education'
+import Skill from '@/lib/models/Skill'
 
 export async function POST(req: NextRequest) {
     try {
@@ -13,139 +18,114 @@ export async function POST(req: NextRequest) {
 
         const data = await req.json()
 
-        // 1. Ensure Sanity User Exists
+        await connectDB()
+
+        // 1. Ensure User Exists in MongoDB
         const email = user.emailAddresses[0]?.emailAddress
         const displayName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.username || 'User'
         const username = user.username || userId.toLowerCase()
 
-        const sanityUser = await createSanityUser({
-            clerkUserId: userId,
-            email,
-            username,
-            displayName,
-            imageUrl: user.imageUrl,
-        })
+        const mongoUser = await User.findOneAndUpdate(
+            { clerkUserId: userId },
+            {
+                $set: {
+                    username,
+                    displayName,
+                    email,
+                    imageUrl: user.imageUrl,
+                },
+            },
+            { upsert: true, new: true }
+        )
 
-        const userRef = { _type: 'reference', _ref: sanityUser._id }
-
-        // 2. Transaction to create all documents
-        const transaction = adminClient.transaction()
-
-        // Update Profile
+        // 2. Update Profile Information
         if (data.personalInfo) {
-            // Find existing profile or create new
-            const existingProfile = await adminClient.fetch(
-                `*[_type == "profile" && user._ref == $userId][0]._id`,
-                { userId: sanityUser._id }
-            )
-
-            const profileDoc = {
-                _type: 'profile',
-                user: userRef,
-                clerkUserId: userId, // Critical for subsequent lookups
-                tagline: data.personalInfo.bio?.substring(0, 100) || 'Software Developer',
-                bio: data.personalInfo.bio,
-                location: data.personalInfo.location,
-                socialLinks: data.personalInfo.socialLinks?.map((l: any) => ({
-                    _key: Math.random().toString(36).substring(7),
-                    platform: l.platform,
-                    url: l.url
-                }))
-            }
-
-            if (existingProfile) {
-                transaction.patch(existingProfile, p => p.set(profileDoc))
-            } else {
-                transaction.create(profileDoc)
-            }
+            await User.findByIdAndUpdate(mongoUser._id, {
+                $set: {
+                    tagline: data.personalInfo.bio?.substring(0, 100) || 'Software Developer',
+                    bio: data.personalInfo.bio,
+                    location: data.personalInfo.location,
+                    socialLinks: data.personalInfo.socialLinks?.map((l: any) => ({
+                        platform: l.platform,
+                        url: l.url
+                    })) || [],
+                },
+            })
         }
 
-        // Education
+        // 3. Add Education
         if (data.education && Array.isArray(data.education)) {
-            data.education.forEach((edu: any) => {
-                transaction.create({
-                    _type: 'education',
-                    user: userRef,
-                    school: edu.school,
-                    degree: edu.degree,
-                    fieldOfStudy: edu.fieldOfStudy,
-                    startDate: edu.startDate || new Date().toISOString(),
-                    endDate: edu.endDate !== 'Present' ? edu.endDate : undefined,
-                    description: edu.description
-                })
-            })
+            const educationDocs = data.education.map((edu: any) => ({
+                userId: mongoUser._id,
+                clerkUserId: userId,
+                institution: edu.school || edu.institution,
+                degree: edu.degree,
+                field: edu.fieldOfStudy || edu.field,
+                startDate: edu.startDate || new Date(),
+                endDate: edu.endDate !== 'Present' ? edu.endDate : undefined,
+                current: edu.endDate === 'Present',
+                description: edu.description,
+            }))
+            await Education.insertMany(educationDocs)
         }
 
-        // Experience
+        // 4. Add Experience
         if (data.experience && Array.isArray(data.experience)) {
-            data.experience.forEach((exp: any) => {
-                transaction.create({
-                    _type: 'experience',
-                    user: userRef,
-                    company: exp.company,
-                    position: exp.position,
-                    startDate: exp.startDate || new Date().toISOString(),
-                    endDate: exp.endDate !== 'Present' ? exp.endDate : undefined,
-                    description: exp.description
-                })
-            })
+            const experienceDocs = data.experience.map((exp: any) => ({
+                userId: mongoUser._id,
+                clerkUserId: userId,
+                company: exp.company,
+                position: exp.position,
+                location: exp.location,
+                startDate: exp.startDate || new Date(),
+                endDate: exp.endDate !== 'Present' ? exp.endDate : undefined,
+                current: exp.endDate === 'Present',
+                description: exp.description,
+                technologies: exp.technologies || [],
+            }))
+            await Experience.insertMany(experienceDocs)
         }
 
-        // Projects
+        // 5. Add Projects
         if (data.projects && Array.isArray(data.projects)) {
-            data.projects.forEach((proj: any) => {
-                transaction.create({
-                    _type: 'project',
-                    user: userRef,
-                    title: proj.name,
-                    slug: { _type: 'slug', current: proj.name.toLowerCase().replace(/\s+/g, '-') + '-' + Math.random().toString(36).substring(7) },
-                    shortDescription: proj.description?.substring(0, 200),
-                    description: convertToPortableText(proj.description), // Convert to blocks if needed, sticking to string for now if schema allows plain text? 
-                    // Wait, project description is likely Portable Text block array.
-                    // For simplicity, we'll put it in a simple block.
-                    technologies: proj.technologies,
-                    liveUrl: proj.link,
-                })
+            const projectDocs = data.projects.map((proj: any) => {
+                const slug = (proj.name || proj.title)
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-|-$/g, '')
+
+                return {
+                    userId: mongoUser._id,
+                    clerkUserId: userId,
+                    title: proj.name || proj.title,
+                    slug: `${slug}-${Date.now()}`,
+                    shortDescription: proj.description?.substring(0, 200) || '',
+                    fullDescription: proj.description,
+                    technologies: proj.technologies || [],
+                    liveUrl: proj.link || proj.liveUrl,
+                    githubUrl: proj.githubUrl,
+                    category: 'other',
+                }
             })
+            await Project.insertMany(projectDocs)
         }
 
-        // Skills
+        // 6. Add Skills
         if (data.skills && Array.isArray(data.skills)) {
-            data.skills.forEach((skillName: string) => {
-                transaction.create({
-                    _type: 'skill',
-                    user: userRef,
-                    name: skillName,
-                    // icon? 
-                })
-            })
+            const skillDocs = data.skills.map((skillName: string) => ({
+                userId: mongoUser._id,
+                clerkUserId: userId,
+                name: skillName,
+                category: 'other',
+                proficiency: 'intermediate',
+            }))
+            await Skill.insertMany(skillDocs)
         }
-
-        await transaction.commit()
 
         return NextResponse.json({ success: true })
     } catch (error) {
-        console.error('Error saving to Sanity:', error)
+        console.error('Error saving to MongoDB:', error)
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
     }
 }
 
-function convertToPortableText(text: string) {
-    if (!text) return []
-    return [
-        {
-            _type: 'block',
-            _key: Math.random().toString(36).substring(7),
-            children: [
-                {
-                    _type: 'span',
-                    _key: Math.random().toString(36).substring(7),
-                    text: text,
-                    marks: [],
-                }
-            ],
-            markDefs: [],
-            style: 'normal'
-        }
-    ]
-}

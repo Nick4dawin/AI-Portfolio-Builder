@@ -62,6 +62,21 @@ export async function POST(req: NextRequest) {
         const parsedData = await parseResumeWithAI(text)
         console.log('AI Response:', JSON.stringify(parsedData, null, 2))
 
+        // Normalize skill categories
+        if (parsedData.skills && Array.isArray(parsedData.skills)) {
+            parsedData.skills = parsedData.skills.map((skill: any) => {
+                if (typeof skill === 'string') {
+                    return { name: skill, category: 'other' }
+                }
+                const category = skill.category?.toLowerCase() || 'other'
+                const validCategories = ['frontend', 'backend', 'design', 'tools', 'soft', 'other']
+                return {
+                    name: skill.name,
+                    category: validCategories.includes(category) ? category : 'other'
+                }
+            })
+        }
+
         return NextResponse.json(parsedData)
     } catch (error) {
         console.error('Error processing resume:', error)

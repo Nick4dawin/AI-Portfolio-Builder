@@ -1,7 +1,7 @@
 import { Webhook } from 'svix'
 import { headers } from 'next/headers'
 import { WebhookEvent } from '@clerk/nextjs/server'
-import { createSanityUser } from '@/lib/sanity-admin'
+import { createOrUpdateUser, getUserByUsername } from '@/lib/portfolio-data'
 
 export async function POST(req: Request) {
     // You can find this in the Clerk Dashboard -> Webhooks -> choose the webhook
@@ -49,30 +49,69 @@ export async function POST(req: Request) {
 
     // Handle the event
     const eventType = evt.type
+    console.log(`Webhook with ID ${evt.data.id} and type ${eventType}`)
 
-    if (eventType === 'user.created') {
-        const { id, email_addresses, username, first_name, last_name, image_url } = evt.data
+    if (eventType === 'user.created' || eventType === 'user.updated') {
+        const { id, email_addresses, first_name, last_name, username: clerkUsername, image_url } = evt.data
+        const email = email_addresses && email_addresses.length > 0 ? email_addresses[0].email_address : undefined
 
-        // Get primary email
-        const email = email_addresses[0]?.email_address
-        const displayName = `${first_name || ''} ${last_name || ''}`.trim() || username || 'New User'
+        const firstName = first_name
+        const lastName = last_name
+        const displayName = `${firstName || ''} ${lastName || ''}`.trim() || clerkUsername || 'New User'
 
-        // Create user in Sanity
+        let username = clerkUsername || id.toLowerCase()
+
+        // Generate custom slug for user.created only? 
+        // Or if username is not strictly set? 
+        // The user wants firstName-lastName-counter.
+        // We probably should only set this on creation or if it's missing.
+        // But if we want to enforce it, we do it here.
+        if (firstName && lastName) {
+            const baseSlug = `${firstName.toLowerCase()}-${lastName.toLowerCase()}`.replace(/[^a-z0-9-]/g, '')
+            if (baseSlug) {
+                username = baseSlug
+                // Check uniqueness only if it's a new user or username changed?
+                // Ideally we check if username exists and belongs to SOMEONE ELSE.
+                // For simplicity, we assume we want to enforce this format.
+
+                // Note: This check might be expensive if many users exist with same name.
+                // Also, we need to handle updates carefully so we don't change username unnecessarily?
+                // For now, let's implement the generation.
+
+                // If it's an update, we might want to keep existing username if possible?
+                // But the requirement is specific. Let's start with basic generation.
+                let counter = 1
+                let tempUsername = username
+                let existingUser = await getUserByUsername(tempUsername)
+
+                // While exists and not self (if we could check self, but we are creating/updating based on Clerk ID)
+                // Actually getUserByUsername returns a user object. We should check if it's the SAME user.
+                while (existingUser && existingUser.clerkUserId !== id) {
+                    tempUsername = `${username}-${counter}`
+                    existingUser = await getUserByUsername(tempUsername)
+                    counter++
+                }
+                username = tempUsername
+            }
+        }
+
+        // Create user in MongoDB
         try {
-            await createSanityUser({
+            await createOrUpdateUser({
                 clerkUserId: id,
                 email,
-                username: username || id.toLowerCase(), // Fallback if no username
+                username,
                 displayName,
                 imageUrl: image_url,
             })
 
-            return new Response('User created in Sanity', { status: 200 })
+            return new Response('User created/updated in MongoDB', { status: 200 })
         } catch (error) {
-            console.error('Error creating Sanity user:', error)
-            return new Response('Error creating Sanity user', { status: 500 })
+            console.error('Error creating MongoDB user:', error)
+            return new Response('Error creating MongoDB user', { status: 500 })
         }
     }
 
     return new Response('', { status: 200 })
 }
+

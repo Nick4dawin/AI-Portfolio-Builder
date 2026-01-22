@@ -14,6 +14,12 @@ import { Badge } from '@/components/ui/badge'
 import type { AboutProps, ProjectsProps, ExperienceProps, EducationProps, SkillsProps, BlogProps } from '@/lib/templates/types'
 import { getSkillIcon } from '@/lib/skill-icons'
 
+// Helper to format dates
+const formatDate = (dateStr?: string) => {
+    if (!dateStr) return ''
+    return new Date(dateStr).toLocaleDateString(undefined, { year: 'numeric', month: 'long' })
+}
+
 // About Section
 export function CreativeAbout({ bio, location, email }: AboutProps) {
     return (
@@ -230,7 +236,7 @@ export function CreativeExperience({ experiences }: { experiences: ExperiencePro
                                         )}
                                         <div className="flex items-center gap-1 text-slate-400">
                                             <Calendar className="w-5 h-5" />
-                                            <span>{exp.startDate} - {exp.current ? 'Present' : exp.endDate}</span>
+                                            <span>{formatDate(exp.startDate)} - {exp.current ? 'Present' : formatDate(exp.endDate)}</span>
                                         </div>
                                     </div>
 
@@ -282,7 +288,7 @@ export function CreativeEducation({ education }: { education: EducationProps[] }
                                     <div className="flex flex-wrap gap-4 text-sm mb-3">
                                         <span className="text-pink-300 font-bold flex items-center gap-1"><GraduationCap className="w-5 h-5" />{edu.institution}</span>
                                         {edu.field && <span className="text-cyan-300">• {edu.field}</span>}
-                                        <span className="text-slate-400 flex items-center gap-1"><Calendar className="w-5 h-5" />{edu.startDate} - {edu.current ? 'Present' : edu.endDate}</span>
+                                        <span className="text-slate-400 flex items-center gap-1"><Calendar className="w-5 h-5" />{formatDate(edu.startDate)} - {edu.current ? 'Present' : formatDate(edu.endDate)}</span>
                                     </div>
                                     {edu.description && <p className="text-slate-300 whitespace-pre-wrap">{edu.description}</p>}
                                 </div>

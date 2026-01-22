@@ -1,130 +1,133 @@
 /**
- * Modern Template - Remaining Sections
- * Includes: About, Experience, Education, Skills, Blog
+ * Modern Template - Content Sections
+ * Experience, Education, Skills, Blog
+ * Minimalist, clean list layouts
  */
 
 'use client'
 
 import Image from 'next/image'
 import { motion } from 'framer-motion'
-import { MapPin, Mail, Calendar, Briefcase, GraduationCap, Clock, Tag } from 'lucide-react'
+import { ArrowUpRight, MapPin, Calendar, ArrowRight } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import type { AboutProps, ExperienceProps, EducationProps, SkillsProps, BlogProps } from '@/lib/templates/types'
 import { getSkillIcon } from '@/lib/skill-icons'
 
-// About Section
+// Helper for date formatting
+const formatDate = (dateStr?: string) => {
+    if (!dateStr) return ''
+    return new Date(dateStr).toLocaleDateString(undefined, { year: 'numeric', month: 'long' })
+}
+
+// About Section - Clean & Simple
 export function ModernAbout({ bio, location, email }: AboutProps) {
+    if (!bio) return null
     return (
-        <section id="about" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-slate-900 to-slate-950">
-            <div className="container mx-auto max-w-4xl">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-12"
-                >
-                    <h2 className="text-5xl font-bold mb-4 bg-gradient-to-r from-purple-400 to-teal-400 bg-clip-text text-transparent">About Me</h2>
-                </motion.div>
+        <section id="about" className="py-24 px-4 sm:px-6 lg:px-8 bg-white">
+            <div className="container mx-auto px-4 md:px-12 max-w-[1920px]">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                    <div className="lg:col-span-4">
+                        <span className="text-sm font-medium text-modern-secondary uppercase tracking-wider">• About Me</span>
+                    </div>
+                    <div className="lg:col-span-8">
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                        >
+                            <p className="text-3xl md:text-4xl font-light text-modern-primary leading-tight mb-12">
+                                {bio}
+                            </p>
 
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="bg-white/5 backdrop-blur-lg rounded-2xl p-8 border border-purple-500/20"
-                >
-                    <p className="text-slate-300 text-lg leading-relaxed whitespace-pre-wrap mb-6">
-                        {bio}
-                    </p>
-
-                    {(location || email) && (
-                        <div className="flex flex-wrap gap-6 justify-center pt-6 border-t border-purple-500/20">
-                            {location && (
-                                <div className="flex items-center gap-2 text-teal-300">
-                                    <MapPin className="w-5 h-5" />
-                                    <span>{location}</span>
-                                </div>
-                            )}
-                            {email && (
-                                <div className="flex items-center gap-2 text-teal-300">
-                                    <Mail className="w-5 h-5" />
-                                    <a href={`mailto:${email}`} className="hover:text-purple-300 transition-colors">
+                            <div className="flex flex-wrap gap-8 text-sm font-medium text-modern-secondary">
+                                {location && (
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-2 h-2 rounded-full bg-modern-primary" />
+                                        {location}
+                                    </div>
+                                )}
+                                {email && (
+                                    <a href={`mailto:${email}`} className="flex items-center gap-2 hover:text-modern-primary transition-colors">
+                                        <div className="w-2 h-2 rounded-full bg-modern-primary" />
                                         {email}
                                     </a>
-                                </div>
-                            )}
-                        </div>
-                    )}
-                </motion.div>
+                                )}
+                            </div>
+                        </motion.div>
+                    </div>
+                </div>
             </div>
         </section>
     )
 }
 
-// Experience Section
+// Experience Section - The "Journey" Look
 export function ModernExperience({ experiences }: { experiences: ExperienceProps[] }) {
     if (experiences.length === 0) return null
 
     return (
-        <section id="experience" className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-950">
-            <div className="container mx-auto max-w-5xl">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-16"
-                >
-                    <h2 className="text-5xl font-bold mb-4 bg-gradient-to-r from-purple-400 to-teal-400 bg-clip-text text-transparent">Experience</h2>
-                </motion.div>
+        <section id="experience" className="py-24 px-4 sm:px-6 bg-modern-tertiary">
+            <div className="container mx-auto px-4 md:px-12 max-w-[1920px]">
+                {/* Header */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-20">
+                    <div className="lg:col-span-6">
+                        <span className="text-sm font-medium text-modern-primary mb-4 block">• Experiences</span>
+                        <h2 className="text-5xl md:text-6xl font-medium text-modern-primary leading-tight">
+                            Explore My Design<br />Journey
+                        </h2>
+                    </div>
+                    <div className="lg:col-span-6 flex items-end justify-between">
+                        <p className="text-modern-secondary max-w-md">
+                            Over the past years, I've had the opportunity to work on a wide range of projects, collaborating with accurate teams and clients to bring creative visions to life.
+                        </p>
+                        <a href="#" className="hidden md:flex items-center gap-2 text-sm font-medium text-modern-primary border-b border-modern-primary pb-0.5">
+                            Book A Call <ArrowUpRight className="w-4 h-4" />
+                        </a>
+                    </div>
+                </div>
 
-                <div className="space-y-6">
+                {/* List */}
+                <div className="space-y-8">
                     {experiences.map((exp, index) => (
                         <motion.div
                             key={index}
-                            initial={{ opacity: 0, x: -30 }}
-                            whileInView={{ opacity: 1, x: 0 }}
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.1 }}
-                            className="bg-white/5 backdrop-blur-lg rounded-2xl p-6 border border-purple-500/20 hover:border-teal-500/50 transition-all"
+                            className="group bg-white rounded-2xl p-8 hover:shadow-xl transition-all duration-300 border border-transparent hover:border-gray-100"
                         >
-                            <div className="flex items-start gap-4">
-                                {exp.companyLogo && (
-                                    <div className="flex-shrink-0 w-16 h-16 relative rounded-xl overflow-hidden border border-purple-500/30">
-                                        <Image src={exp.companyLogo.url} alt={exp.companyLogo.alt} fill className="object-cover" />
-                                    </div>
-                                )}
-
+                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                                 <div className="flex-1">
-                                    <h3 className="text-2xl font-bold text-white mb-2">{exp.position}</h3>
-                                    <div className="flex flex-wrap gap-4 text-sm text-slate-400 mb-3">
-                                        <div className="flex items-center gap-1">
-                                            <Briefcase className="w-4 h-4 text-purple-400" />
-                                            <span className="text-purple-300">{exp.company}</span>
-                                        </div>
-                                        {exp.location && (
-                                            <div className="flex items-center gap-1">
-                                                <MapPin className="w-4 h-4 text-teal-400" />
-                                                <span>{exp.location}</span>
-                                            </div>
-                                        )}
-                                        <div className="flex items-center gap-1">
-                                            <Calendar className="w-4 h-4 text-teal-400" />
-                                            <span>{exp.startDate} - {exp.current ? 'Present' : exp.endDate}</span>
-                                        </div>
+                                    <h3 className="text-2xl font-medium text-modern-primary mb-2">
+                                        {exp.position} @ {exp.company}, {exp.location}
+                                    </h3>
+                                    <div className="flex items-center gap-3 text-sm text-modern-secondary mb-4">
+                                        <span>• {formatDate(exp.startDate)} - {exp.current ? 'Present' : formatDate(exp.endDate)}</span>
                                     </div>
+                                    <p className="text-modern-secondary max-w-2xl line-clamp-2 mb-6 group-hover:line-clamp-none transition-all">
+                                        {exp.description}
+                                    </p>
 
-                                    {exp.description && (
-                                        <p className="text-slate-300 mb-4 whitespace-pre-wrap">{exp.description}</p>
-                                    )}
+                                    {/* Images Row (Mocked styling based on image 2) */}
+                                    <div className="hidden group-hover:flex gap-4 mt-8 pb-2 overflow-x-auto">
+                                        {[1, 2, 3].map((i) => (
+                                            <div key={i} className="w-64 h-40 bg-gray-100 rounded-lg flex-shrink-0 animate-fade-in" />
+                                        ))}
+                                    </div>
+                                </div>
 
-                                    {exp.technologies && exp.technologies.length > 0 && (
-                                        <div className="flex flex-wrap gap-2">
-                                            {exp.technologies.map((tech, idx) => (
-                                                <span key={idx} className="px-3 py-1 bg-teal-500/10 text-teal-300 text-sm rounded-full border border-teal-500/30">
-                                                    {tech}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    )}
+                                <div className="flex flex-col items-end gap-6">
+                                    <div className="flex gap-3">
+                                        {exp.technologies?.slice(0, 3).map((tech, i) => (
+                                            <span key={i} className="px-4 py-2 bg-modern-tertiary rounded-full text-xs font-medium text-modern-primary">
+                                                {tech}
+                                            </span>
+                                        ))}
+                                    </div>
+                                    <button className="w-12 h-12 rounded-full bg-modern-primary text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity transform translate-x-4 group-hover:translate-x-0">
+                                        <ArrowUpRight className="w-5 h-5" />
+                                    </button>
                                 </div>
                             </div>
                         </motion.div>
@@ -140,55 +143,36 @@ export function ModernEducation({ education }: { education: EducationProps[] }) 
     if (education.length === 0) return null
 
     return (
-        <section id="education" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-slate-900 to-slate-950">
-            <div className="container mx-auto max-w-5xl">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-16"
-                >
-                    <h2 className="text-5xl font-bold mb-4 bg-gradient-to-r from-purple-400 to-teal-400 bg-clip-text text-transparent">Education</h2>
-                </motion.div>
-
-                <div className="grid gap-6">
-                    {education.map((edu, index) => (
-                        <motion.div
-                            key={index}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: index * 0.1 }}
-                            className="bg-white/5 backdrop-blur-lg rounded-2xl p-6 border border-purple-500/20"
-                        >
-                            <div className="flex items-start gap-4">
-                                {edu.logo && (
-                                    <div className="flex-shrink-0 w-16 h-16 relative rounded-xl overflow-hidden border border-purple-500/30">
-                                        <Image src={edu.logo.url} alt={edu.logo.alt} fill className="object-cover" />
+        <section id="education" className="py-24 px-4 sm:px-6 bg-white">
+            <div className="container mx-auto px-4 md:px-12 max-w-[1920px]">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                    <div className="lg:col-span-4">
+                        <span className="text-sm font-medium text-modern-secondary uppercase tracking-wider">• Education</span>
+                    </div>
+                    <div className="lg:col-span-8 space-y-12">
+                        {education.map((edu, index) => (
+                            <motion.div
+                                key={index}
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                className="border-b border-gray-100 pb-12 last:border-0"
+                            >
+                                <div className="flex justify-between items-start mb-4">
+                                    <div>
+                                        <h3 className="text-2xl font-medium text-modern-primary">{edu.institution}</h3>
+                                        <p className="text-lg text-modern-secondary mt-1">{edu.degree}</p>
                                     </div>
-                                )}
-
-                                <div>
-                                    <h3 className="text-2xl font-bold text-white mb-2">{edu.degree}</h3>
-                                    <div className="flex flex-wrap gap-4 text-sm text-slate-400 mb-3">
-                                        <div className="flex items-center gap-1">
-                                            <GraduationCap className="w-4 h-4 text-purple-400" />
-                                            <span className="text-purple-300">{edu.institution}</span>
-                                        </div>
-                                        {edu.field && <span>• {edu.field}</span>}
-                                        <div className="flex items-center gap-1">
-                                            <Calendar className="w-4 h-4 text-teal-400" />
-                                            <span>{edu.startDate} - {edu.current ? 'Present' : edu.endDate}</span>
-                                        </div>
-                                    </div>
-
-                                    {edu.description && (
-                                        <p className="text-slate-300 whitespace-pre-wrap">{edu.description}</p>
-                                    )}
+                                    <span className="text-sm font-medium text-modern-primary bg-modern-tertiary px-3 py-1 rounded-full">
+                                        {formatDate(edu.startDate)} - {edu.current ? 'Present' : formatDate(edu.endDate)}
+                                    </span>
                                 </div>
-                            </div>
-                        </motion.div>
-                    ))}
+                                {edu.description && (
+                                    <p className="text-modern-secondary leading-relaxed max-w-2xl">{edu.description}</p>
+                                )}
+                            </motion.div>
+                        ))}
+                    </div>
                 </div>
             </div>
         </section>
@@ -199,35 +183,37 @@ export function ModernEducation({ education }: { education: EducationProps[] }) 
 export function ModernSkills({ skills }: SkillsProps) {
     if (skills.length === 0) return null
 
-    return (
-        <section id="skills" className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-950">
-            <div className="container mx-auto max-w-6xl">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-16"
-                >
-                    <h2 className="text-5xl font-bold mb-4 bg-gradient-to-r from-purple-400 to-teal-400 bg-clip-text text-transparent">Skills & Expertise</h2>
-                </motion.div>
+    // Group skills by category
+    const categories = Array.from(new Set(skills.map(s => s.category || 'Other')))
 
-                <div className="flex flex-wrap gap-4 justify-center max-w-5xl mx-auto">
-                    {skills.map((skill, idx) => {
-                        const SkillIcon: React.ComponentType<{ className?: string }> = getSkillIcon(skill.name) as any
-                        return (
-                            <motion.div
-                                key={idx}
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ delay: idx * 0.02 }}
-                                className="flex items-center gap-2 px-4 py-2.5 bg-white/5 backdrop-blur-lg text-teal-300 rounded-lg border border-purple-500/30 hover:border-teal-500/50 hover:bg-white/10 transition-all group"
-                            >
-                                <SkillIcon className="w-5 h-5 text-purple-400 group-hover:text-teal-400 transition-colors" />
-                                <span className="font-medium">{skill.name}</span>
-                            </motion.div>
-                        )
-                    })}
+    return (
+        <section id="skills" className="py-24 px-4 sm:px-6 bg-modern-tertiary">
+            <div className="container mx-auto px-4 md:px-12 max-w-[1920px]">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                    <div className="lg:col-span-4">
+                        <span className="text-sm font-medium text-modern-secondary uppercase tracking-wider">• Expertise</span>
+                        <h2 className="text-4xl font-medium text-modern-primary mt-4">Skills & Tools</h2>
+                    </div>
+                    <div className="lg:col-span-8">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                            {categories.map((category) => (
+                                <div key={category}>
+                                    <h4 className="text-lg font-medium text-modern-primary mb-6 border-b border-gray-200 pb-2">{category}</h4>
+                                    <div className="flex flex-wrap gap-3">
+                                        {skills.filter(s => s.category === category).map((skill, idx) => {
+                                            const SkillIcon: React.ComponentType<{ className?: string }> = getSkillIcon(skill.name) as any
+                                            return (
+                                                <span key={idx} className="flex items-center gap-2 px-4 py-2 bg-white rounded-lg text-sm text-modern-secondary border border-gray-100 shadow-sm">
+                                                    <SkillIcon className="w-4 h-4 text-modern-primary" />
+                                                    {skill.name}
+                                                </span>
+                                            )
+                                        })}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -239,59 +225,45 @@ export function ModernBlog({ posts }: BlogProps) {
     if (posts.length === 0) return null
 
     return (
-        <section id="blog" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-slate-900 to-slate-950">
-            <div className="container mx-auto max-w-6xl">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-16"
-                >
-                    <h2 className="text-5xl font-bold mb-4 bg-gradient-to-r from-purple-400 to-teal-400 bg-clip-text text-transparent">Latest Articles</h2>
-                </motion.div>
+        <section id="blog" className="py-24 px-4 sm:px-6 bg-white">
+            <div className="container mx-auto px-4 md:px-12 max-w-[1920px]">
+                <div className="flex justify-between items-end mb-16">
+                    <div>
+                        <span className="text-sm font-medium text-modern-secondary uppercase tracking-wider mb-2 block">• Blog</span>
+                        <h2 className="text-4xl font-medium text-modern-primary">Latest Thoughts</h2>
+                    </div>
+                    <a href="#" className="flex items-center gap-2 text-sm font-medium text-modern-primary hover:opacity-70">
+                        View all posts <ArrowRight className="w-4 h-4" />
+                    </a>
+                </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     {posts.map((post, index) => (
                         <motion.article
-                            key={post.slug}
+                            key={index}
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
-                            transition={{ delay: index * 0.1 }}
-                            className="bg-white/5 backdrop-blur-lg rounded-2xl overflow-hidden border border-purple-500/20 hover:border-teal-500/50 transition-all"
+                            className="group cursor-pointer"
                         >
-                            {post.featuredImage && (
-                                <div className="relative h-48">
-                                    <Image src={post.featuredImage.url} alt={post.featuredImage.alt} fill className="object-cover" />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 to-transparent" />
-                                </div>
-                            )}
-
-                            <div className="p-6">
-                                {post.category && (
-                                    <Badge className="mb-3 bg-purple-500/20 text-purple-300 border-purple-500/30">{post.category}</Badge>
+                            <div className="aspect-[4/3] bg-modern-tertiary rounded-xl overflow-hidden mb-6 relative">
+                                {post.featuredImage ? (
+                                    <Image src={post.featuredImage.url} alt={post.featuredImage.alt} fill className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center text-modern-secondary bg-gray-100">No Image</div>
                                 )}
-
-                                <h3 className="text-xl font-bold text-white mb-3 line-clamp-2">{post.title}</h3>
-                                {post.excerpt && (
-                                    <p className="text-slate-400 text-sm mb-4 line-clamp-3">{post.excerpt}</p>
-                                )}
-
-                                <div className="flex items-center gap-4 text-xs text-slate-500">
-                                    {post.publishedAt && (
-                                        <div className="flex items-center gap-1">
-                                            <Calendar className="w-3 h-3" />
-                                            <span>{new Date(post.publishedAt).toLocaleDateString()}</span>
-                                        </div>
-                                    )}
-                                    {post.readTime && (
-                                        <div className="flex items-center gap-1">
-                                            <Clock className="w-3 h-3" />
-                                            <span>{post.readTime} min</span>
-                                        </div>
-                                    )}
-                                </div>
                             </div>
+                            <div className="flex items-center gap-3 text-sm text-modern-secondary mb-3">
+                                <span>{post.category || 'Design'}</span>
+                                <span>•</span>
+                                <span>{new Date(post.publishedAt || '').toLocaleDateString()}</span>
+                            </div>
+                            <h3 className="text-xl font-medium text-modern-primary mb-3 group-hover:text-amber-700 transition-colors">
+                                {post.title}
+                            </h3>
+                            <p className="text-modern-secondary line-clamp-2">
+                                {post.excerpt}
+                            </p>
                         </motion.article>
                     ))}
                 </div>

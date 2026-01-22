@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
-import { adminClient } from '@/lib/sanity-admin'
+import { writeFile, mkdir } from 'fs/promises'
+import { join } from 'path'
+import { connectDB } from '@/lib/mongodb'
+import User from '@/lib/models/User'
 
 export async function POST(req: NextRequest) {
     try {
@@ -17,34 +20,30 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'No photo provided' }, { status: 400 })
         }
 
-        // Upload to Sanity
-        const buffer = await photo.arrayBuffer()
-        const asset = await adminClient.assets.upload('image', Buffer.from(buffer), {
-            filename: photo.name
-        })
+        // Create uploads directory if it doesn't exist
+        const uploadsDir = join(process.cwd(), 'public', 'uploads', userId)
+        await mkdir(uploadsDir, { recursive: true })
 
-        // Update user's profile with avatar
-        const profile = await adminClient.fetch(
-            `*[_type == "profile" && clerkUserId == $userId][0]._id`,
-            { userId }
+        // Generate unique filename
+        const timestamp = Date.now()
+        const filename = `avatar-${timestamp}.${photo.name.split('.').pop()}`
+        const filepath = join(uploadsDir, filename)
+
+        // Save file
+        const buffer = await photo.arrayBuffer()
+        await writeFile(filepath, Buffer.from(buffer))
+
+        // Generate URL path
+        const avatarUrl = `/uploads/${userId}/${filename}`
+
+        // Update user's profile with avatar URL
+        await connectDB()
+        await User.findOneAndUpdate(
+            { clerkUserId: userId },
+            { $set: { avatarUrl } }
         )
 
-        if (profile) {
-            await adminClient
-                .patch(profile)
-                .set({
-                    avatar: {
-                        _type: 'image',
-                        asset: {
-                            _type: 'reference',
-                            _ref: asset._id
-                        }
-                    }
-                })
-                .commit()
-        }
-
-        return NextResponse.json({ success: true, assetId: asset._id })
+        return NextResponse.json({ success: true, avatarUrl })
     } catch (error) {
         console.error('Photo upload error:', error)
         return NextResponse.json({ error: 'Upload failed' }, { status: 500 })

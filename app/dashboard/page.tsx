@@ -3,10 +3,14 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { headers } from 'next/headers'
 import { Button } from '@/components/ui/button'
-import { FileText, MessageSquare, Settings, Globe, Download } from 'lucide-react'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { FileText, ExternalLink, Briefcase, GraduationCap, BookOpen, Lightbulb, Globe, Download, MessageSquare, Settings } from 'lucide-react'
 import { ResumeUpload } from '@/components/ResumeUpload'
 import { ExportButton } from '@/components/ExportButton'
-import { getUserPortfolio, getUserByClerkId } from '@/lib/sanity'
+import { CopyLinkButton } from '@/components/CopyLinkButton'
+import { RegenerateUsernameButton } from '@/components/RegenerateUsernameButton'
+import { ScoreBadge } from '@/components/ScoreBadge'
+import { getUserPortfolio, getUserByClerkId } from '@/lib/portfolio-data'
 import { DeletePortfolio } from '@/components/DeletePortfolio'
 import { DashboardCards } from '@/components/DashboardCards'
 
@@ -38,7 +42,7 @@ export default async function DashboardPage() {
 
     // Check if portfolio exists
     const portfolioData = await getUserPortfolio(username)
-    const hasProfile = !!portfolioData.profile
+    const hasProfile = !!portfolioData?.profile
 
     const headersList = headers()
     const host = headersList.get('host') || 'localhost:3000'
@@ -60,8 +64,12 @@ export default async function DashboardPage() {
                     </div>
 
                     {/* Quick Actions */}
+                    {username.startsWith('user_') && (
+                        <RegenerateUsernameButton />
+                    )}
+
                     <div className="mb-12">
-                        <DashboardCards />
+                        <DashboardCards hasProfile={hasProfile} />
                     </div>
 
                     {/* Quick Links */}
@@ -118,7 +126,10 @@ export default async function DashboardPage() {
                                     <p className="text-muted-foreground mb-6">
                                         Download your complete portfolio as a static website ready for deployment to Netlify, Vercel, or any static hosting platform. Just unzip and upload!
                                     </p>
-                                    <ExportButton username={username} />
+                                    <div className="flex gap-3">
+                                        <ExportButton username={username} />
+                                        <CopyLinkButton url={`${baseUrl}/${username}`} />
+                                    </div>
                                 </div>
                             </div>
                         </div>

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getUserPortfolio } from '@/lib/sanity'
+import { getUserPortfolio } from '@/lib/portfolio-data'
 import { extractImageUrls, downloadAssetAsBuffer, generateNetlifyConfig, generateVercelConfig, generateReadme } from '@/lib/export-utils'
 import { generateStaticHTML } from '@/lib/generate-html'
 import JSZip from 'jszip'

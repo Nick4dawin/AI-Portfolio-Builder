@@ -1,4 +1,4 @@
-import { getUserPortfolio } from '@/lib/sanity'
+import { getUserPortfolio } from '@/lib/portfolio-data'
 import { getTemplate } from '@/lib/templates/registry'
 import dynamicImport from 'next/dynamic'
 import { notFound } from 'next/navigation'
@@ -170,8 +170,7 @@ export default async function UserPortfolio({ params }: Props) {
             <components.Skills {...skillsProps} />
             <components.Blog {...blogProps} />
 
-            {/* Portfolio Analyzer */}
-            <PortfolioAnalyzer portfolioData={portfolioData} />
+            {/* Portfolio Analyzer removed for public view */}
         </main>
     )
 }

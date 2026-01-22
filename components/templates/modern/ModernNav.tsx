@@ -1,33 +1,35 @@
 /**
  * Modern Template - Navigation Header
- * Dark theme with purple/teal gradients matching hero section
+ * Minimalist design with clean typography
  */
 
 'use client'
 
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, ArrowUpRight } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 interface ModernNavProps {
     username: string
     sections?: string[]
 }
 
-export function ModernNav({ username, sections = ['About', 'Projects', 'Experience', 'Education', 'Skills', 'Blog'] }: ModernNavProps) {
+export function ModernNav({ username, sections = ['About Me', 'Portfolio', 'Services', 'Blog'] }: ModernNavProps) {
     const [isScrolled, setIsScrolled] = useState(false)
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
     useEffect(() => {
         const handleScroll = () => {
-            setIsScrolled(window.scrollY > 50)
+            setIsScrolled(window.scrollY > 20)
         }
         window.addEventListener('scroll', handleScroll)
         return () => window.removeEventListener('scroll', handleScroll)
     }, [])
 
     const scrollToSection = (section: string) => {
-        const element = document.getElementById(section.toLowerCase())
+        const id = section.toLowerCase().replace(' ', '-')
+        const element = document.getElementById(id) || document.getElementById(section.toLowerCase())
         if (element) {
             element.scrollIntoView({ behavior: 'smooth' })
             setIsMobileMenuOpen(false)
@@ -38,19 +40,22 @@ export function ModernNav({ username, sections = ['About', 'Projects', 'Experien
         <motion.nav
             initial={{ y: -100 }}
             animate={{ y: 0 }}
-            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled
-                    ? 'bg-slate-950/95 backdrop-blur-lg border-b border-purple-500/20'
-                    : 'bg-transparent'
+            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 py-6 px-4 md:px-12 ${isScrolled ? 'bg-white/80 backdrop-blur-md shadow-sm py-4' : 'bg-transparent'
                 }`}
         >
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex items-center justify-between h-16">
-                    {/* Logo */}
+            <div className="max-w-[1920px] mx-auto flex items-center justify-between">
+                {/* Left Side: Logo & Nav Links */}
+                <div className="flex items-center gap-12">
+                    {/* Logo Placeholder - Fox Icon from design or Initials */}
                     <button
                         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                        className="text-xl font-bold bg-gradient-to-r from-purple-400 to-teal-400 bg-clip-text text-transparent hover:opacity-80 transition-opacity"
+                        className="text-2xl font-bold text-modern-primary"
                     >
-                        {username}'s Portfolio
+                        <span className="sr-only">Home</span>
+                        {/* Abstract Fox/Logo Icon representation */}
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-8 h-8">
+                            <path d="M12 2L2 22H22L12 2Z" fill="currentColor" className="text-modern-primary" />
+                        </svg>
                     </button>
 
                     {/* Desktop Navigation */}
@@ -59,42 +64,60 @@ export function ModernNav({ username, sections = ['About', 'Projects', 'Experien
                             <button
                                 key={section}
                                 onClick={() => scrollToSection(section)}
-                                className="text-slate-300 hover:text-teal-400 transition-colors font-medium"
+                                className="text-sm font-medium text-modern-secondary hover:text-modern-primary transition-colors"
                             >
                                 {section}
                             </button>
                         ))}
                     </div>
-
-                    {/* Mobile Menu Button */}
-                    <button
-                        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                        className="md:hidden text-white p-2"
-                    >
-                        {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-                    </button>
                 </div>
 
-                {/* Mobile Menu */}
-                {isMobileMenuOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        className="md:hidden py-4 border-t border-purple-500/20"
+                {/* Right Side: CTA */}
+                <div className="hidden md:flex items-center">
+                    <a
+                        href="mailto:hello@example.com"
+                        className="text-sm font-medium text-modern-primary hover:opacity-70 transition-opacity flex items-center gap-1 underline decoration-1 underline-offset-4"
                     >
+                        Book A Call <ArrowUpRight className="w-4 h-4" />
+                    </a>
+                </div>
+
+                {/* Mobile Menu Button */}
+                <button
+                    onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                    className="md:hidden text-modern-primary p-2"
+                >
+                    {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                </button>
+            </div>
+
+            {/* Mobile Menu */}
+            {isMobileMenuOpen && (
+                <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="md:hidden absolute top-full left-0 right-0 bg-white border-t border-gray-100 shadow-lg"
+                >
+                    <div className="flex flex-col p-4">
                         {sections.map((section) => (
                             <button
                                 key={section}
                                 onClick={() => scrollToSection(section)}
-                                className="block w-full text-left px-4 py-3 text-slate-300 hover:text-teal-400 hover:bg-white/5 transition-all"
+                                className="text-left px-4 py-3 text-modern-secondary hover:text-modern-primary hover:bg-gray-50 rounded-lg transition-all"
                             >
                                 {section}
                             </button>
                         ))}
-                    </motion.div>
-                )}
-            </div>
+                        <a
+                            href="mailto:hello@example.com"
+                            className="text-left px-4 py-3 text-modern-primary font-medium flex items-center gap-2"
+                        >
+                            Book A Call <ArrowUpRight className="w-4 h-4" />
+                        </a>
+                    </div>
+                </motion.div>
+            )}
         </motion.nav>
     )
 }

@@ -1,11 +1,16 @@
 'use client'
 
-import { FileText, MessageSquare, Settings } from 'lucide-react'
+import { FileText, MessageSquare, Settings, Edit } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import Link from 'next/link'
 import { ResumeUpload } from './ResumeUpload'
 
-export function DashboardCards() {
+interface DashboardCardsProps {
+    hasProfile?: boolean
+}
+
+export function DashboardCards({ hasProfile = false }: DashboardCardsProps) {
     return (
         <div className="grid md:grid-cols-3 gap-6">
             {/* Upload Resume - Takes 2/3 width (2 columns) */}
@@ -13,9 +18,13 @@ export function DashboardCards() {
                 <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg border-2 border-primary/20 hover:border-primary/40 transition-colors h-full">
                     <div className="mb-4">
                         <FileText className="h-12 w-12 text-primary mb-4" />
-                        <h3 className="text-xl font-bold mb-2">Upload Resume</h3>
+                        <h3 className="text-xl font-bold mb-2">
+                            {hasProfile ? 'Upload Updated Resume' : 'Upload Resume'}
+                        </h3>
                         <p className="text-muted-foreground mb-4">
-                            Auto-fill your portfolio from your resume using AI
+                            {hasProfile
+                                ? 'Update your portfolio content by uploading a new resume'
+                                : 'Auto-fill your portfolio from your resume using AI'}
                         </p>
                     </div>
                     <ResumeUpload />
@@ -36,16 +45,24 @@ export function DashboardCards() {
                     </Button>
                 </div>
 
-                {/* Edit in Studio */}
+                {/* Edit Portfolio */}
                 <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg border-2 border-primary/20 hover:border-primary/40 transition-colors">
-                    <Settings className="h-10 w-10 text-primary mb-3" />
-                    <h3 className="text-lg font-bold mb-2">Edit in Studio</h3>
-                    <p className="text-sm text-muted-foreground mb-3">
-                        Manage your content in Sanity Studio
-                    </p>
-                    <Button asChild className="w-full" size="sm">
-                        <Link href="/studio">Open Studio</Link>
-                    </Button>
+                    <Card className="col-span-full p-0 border-none shadow-none bg-transparent">
+                        <CardHeader className="p-0 mb-3">
+                            <CardTitle className="text-lg font-bold">Edit Your Portfolio</CardTitle>
+                            <CardDescription className="text-sm text-muted-foreground">
+                                Customize your portfolio content with our built-in editor
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="p-0">
+                            <Link href="/dashboard/edit">
+                                <Button className="w-full sm:w-auto" size="sm">
+                                    <Edit className="mr-2 h-4 w-4" />
+                                    Edit Portfolio
+                                </Button>
+                            </Link>
+                        </CardContent>
+                    </Card>
                 </div>
             </div>
         </div>

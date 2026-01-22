@@ -68,7 +68,7 @@ export function ProfessionalBlog({ posts }: BlogProps) {
                                     {post.publishedAt && (
                                         <div className="flex items-center gap-1">
                                             <Calendar className="w-3 h-3" />
-                                            <span>{new Date(post.publishedAt).toLocaleDateString()}</span>
+                                            <span>{new Date(post.publishedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long' })}</span>
                                         </div>
                                     )}
                                     {post.readTime && (

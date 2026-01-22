@@ -74,7 +74,12 @@ export async function parseResumeWithAI(text: string) {
           "description": "string (bullet points concatenated)"
         }
       ],
-      "skills": ["string"],
+      "skills": [
+        {
+            "name": "string",
+            "category": "string (one of: Frontend, Backend, Database, DevOps, Tools, Soft Skills, Other)"
+        }
+      ],
       "projects": [
         {
           "name": "string",
