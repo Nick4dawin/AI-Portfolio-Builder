@@ -10,12 +10,16 @@ import { motion } from 'framer-motion'
 import { Menu, X, ArrowUpRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
+import { ScoreBadgeWithTooltip } from '@/components/ScoreBadge'
+import { PortfolioScore } from '@/lib/portfolio-score'
+
 interface ModernNavProps {
     username: string
     sections?: string[]
+    portfolioScore?: PortfolioScore
 }
 
-export function ModernNav({ username, sections = ['About Me', 'Portfolio', 'Services', 'Blog'] }: ModernNavProps) {
+export function ModernNav({ username, sections = ['About Me', 'Portfolio', 'Services', 'Blog'], portfolioScore }: ModernNavProps) {
     const [isScrolled, setIsScrolled] = useState(false)
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
@@ -46,17 +50,27 @@ export function ModernNav({ username, sections = ['About Me', 'Portfolio', 'Serv
             <div className="max-w-[1920px] mx-auto flex items-center justify-between">
                 {/* Left Side: Logo & Nav Links */}
                 <div className="flex items-center gap-12">
-                    {/* Logo Placeholder - Fox Icon from design or Initials */}
-                    <button
-                        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                        className="text-2xl font-bold text-modern-primary"
-                    >
-                        <span className="sr-only">Home</span>
-                        {/* Abstract Fox/Logo Icon representation */}
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-8 h-8">
-                            <path d="M12 2L2 22H22L12 2Z" fill="currentColor" className="text-modern-primary" />
-                        </svg>
-                    </button>
+                    <div className="flex items-center gap-4">
+                        {/* Logo Placeholder - Fox Icon from design or Initials */}
+                        <button
+                            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                            className="text-2xl font-bold text-modern-primary"
+                        >
+                            <span className="sr-only">Home</span>
+                            {/* Abstract Fox/Logo Icon representation */}
+                            <img src="/assets/Folium_Logo_Icon.svg" alt="Folium Logo" className="w-8 h-8 object-contain" />
+                        </button>
+
+                        {/* Score Badge */}
+                        {portfolioScore && (
+                            <ScoreBadgeWithTooltip
+                                score={portfolioScore.overall}
+                                categories={portfolioScore.categories}
+                                size="sm"
+                                align="left"
+                            />
+                        )}
+                    </div>
 
                     {/* Desktop Navigation */}
                     <div className="hidden md:flex items-center gap-8">

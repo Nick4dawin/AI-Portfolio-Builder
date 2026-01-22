@@ -1,0 +1,17 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="folium-gradient" x1="0" y1="512" x2="512" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6" />
+      <stop offset="100%" stop-color="#3B82F6" />
+    </linearGradient>
+  </defs>
+  
+  <path d="M128 48C101.5 48 80 69.5 80 96V416C80 442.5 101.5 464 128 464H384C410.5 464 432 442.5 432 416V176L304 48H128Z" fill="white" fill-opacity="0.05" stroke="url(#folium-gradient)" stroke-width="32" stroke-linejoin="round"/>
+  
+  <path d="M304 48V176H432" stroke="url(#folium-gradient)" stroke-width="32" stroke-linejoin="round" stroke-linecap="round"/>
+  
+  <path d="M320 192C320 192 320 288 320 320C320 390.7 262.7 448 192 448C192 448 192 352 192 320C192 249.3 249.3 192 320 192Z" fill="url(#folium-gradient)"/>
+  
+  <path d="M192 320C220 320 280 280 320 192" stroke="white" stroke-width="16" stroke-linecap="round" stroke-opacity="0.8"/>
+  <path d="M220 420L320 192" stroke="white" stroke-width="16" stroke-linecap="round" stroke-opacity="0.8"/>
+</svg>

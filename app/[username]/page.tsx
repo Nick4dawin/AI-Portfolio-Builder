@@ -1,8 +1,9 @@
-import { getUserPortfolio } from '@/lib/portfolio-data'
+import { getUserPortfolio, getUserByClerkId } from '@/lib/portfolio-data'
 import { getTemplate } from '@/lib/templates/registry'
 import dynamicImport from 'next/dynamic'
 import { notFound } from 'next/navigation'
 import { calculatePortfolioScore } from '@/lib/portfolio-score'
+import { auth } from '@clerk/nextjs/server'
 
 // Force dynamic rendering to always get fresh data
 export const dynamic = 'force-dynamic'
@@ -51,7 +52,7 @@ export default async function UserPortfolio({ params }: Props) {
     const portfolioScore = calculatePortfolioScore(portfolioData)
 
     // Prepare props for each section
-    const heroProps = {
+    const initialHeroProps = {
         name: profile.fullName || profile.user?.displayName || user?.displayName || username,
         tagline: profile.tagline || profile.bio?.substring(0, 100) || '',
         bio: profile.bio || '',
@@ -155,13 +156,52 @@ export default async function UserPortfolio({ params }: Props) {
         }))
     }
 
+    // Check if current viewer is the owner
+    let isOwner = false
+    try {
+        const currentUser = await auth()
+        if (currentUser.userId) {
+            // Get user to check clerkUserId match
+            // We need to fetch the full user from DB if not available in portfolioData.user
+            // But portfolioData.user is shaped as { displayName, username, email } in getUserPortfolio
+            // Let's rely on checking the DB user associated with this username
+            const dbUser = await getUserByClerkId(currentUser.userId)
+            if (dbUser && dbUser.username.current === username) {
+                isOwner = true
+            }
+        }
+    } catch (e) {
+        console.error('Error checking ownership:', e)
+    }
+
+    const navProps = {
+        username: profile.fullName || profile.user?.displayName || user?.displayName || username,
+        portfolioScore: portfolioScore,
+        isOwner,
+        portfolioData
+    }
+
+    const heroProps = {
+        name: profile.fullName || profile.user?.displayName || user?.displayName || username,
+        tagline: profile.tagline || profile.bio?.substring(0, 100) || '',
+        bio: profile.bio || '',
+        avatar: profile.avatar?.asset?.url ? {
+            url: profile.avatar.asset.url,
+            alt: `${profile.fullName || profile.user?.displayName || username} avatar`
+        } : undefined,
+        socialLinks: profile.socialLinks?.map((link: any) => ({
+            platform: link.platform,
+            url: link.url
+        })) || [],
+        nextSectionId: 'about',
+        isOwner,
+        portfolioData
+    }
+
     return (
         <main className="min-h-screen">
             {/* Render template components */}
-            <components.Nav
-                username={profile.fullName || profile.user?.displayName || user?.displayName || username}
-                portfolioScore={portfolioScore}
-            />
+            <components.Nav {...navProps} />
             <components.Hero {...heroProps} />
             <components.About {...aboutProps} />
             <components.Projects {...projectsProps} />

@@ -227,7 +227,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
             section: 'Profile',
             item: 'Profile Avatar',
             priority: 'critical',
-            studioLink: '/studio/structure/profile',
+            studioLink: '/dashboard/edit?tab=profile',
             description: 'Add a professional photo to personalize your portfolio'
         })
     }
@@ -237,7 +237,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
             section: 'Profile',
             item: 'Bio Description',
             priority: 'critical',
-            studioLink: '/studio/structure/profile',
+            studioLink: '/dashboard/edit?tab=profile',
             description: 'Write a compelling bio about yourself (at least 50 characters)'
         })
     }
@@ -247,7 +247,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
             section: 'Profile',
             item: 'Professional Tagline',
             priority: 'critical',
-            studioLink: '/studio/structure/profile',
+            studioLink: '/dashboard/edit?tab=profile',
             description: 'Add a tagline that summarizes your expertise'
         })
     }
@@ -261,7 +261,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
             section: 'Education',
             item: 'Education History',
             priority: 'recommended',
-            studioLink: '/studio/structure/education',
+            studioLink: '/dashboard/edit?tab=education',
             description: 'Add your educational background'
         })
     } else {
@@ -272,7 +272,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
                     section: 'Education',
                     item: `${edu.institution || `Entry ${index + 1}`} - Institution Logo`,
                     priority: 'optional',
-                    studioLink: '/studio/structure/education',
+                    studioLink: '/dashboard/edit?tab=education',
                     description: 'Add institution logo for better visual presentation'
                 })
             }
@@ -281,7 +281,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
                     section: 'Education',
                     item: `${edu.institution || `Entry ${index + 1}`} - Description`,
                     priority: 'recommended',
-                    studioLink: '/studio/structure/education',
+                    studioLink: '/dashboard/edit?tab=education',
                     description: 'Add description of your studies, achievements, or coursework'
                 })
             }
@@ -293,7 +293,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
             section: 'Experience',
             item: 'Work Experience',
             priority: 'recommended',
-            studioLink: '/studio/structure/experience',
+            studioLink: '/dashboard/edit?tab=experience',
             description: 'Add your professional work experience'
         })
     } else {
@@ -304,7 +304,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
                     section: 'Experience',
                     item: `${exp.company || `Entry ${index + 1}`} - Company Logo`,
                     priority: 'optional',
-                    studioLink: '/studio/structure/experience',
+                    studioLink: '/dashboard/edit?tab=experience',
                     description: 'Add company logo for professional appearance'
                 })
             }
@@ -313,7 +313,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
                     section: 'Experience',
                     item: `${exp.company || `Entry ${index + 1}`} - Job Description`,
                     priority: 'recommended',
-                    studioLink: '/studio/structure/experience',
+                    studioLink: '/dashboard/edit?tab=experience',
                     description: 'Describe your responsibilities and achievements'
                 })
             }
@@ -322,7 +322,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
                     section: 'Experience',
                     item: `${exp.company || `Entry ${index + 1}`} - Location`,
                     priority: 'optional',
-                    studioLink: '/studio/structure/experience',
+                    studioLink: '/dashboard/edit?tab=experience',
                     description: 'Add job location (city, country, or remote)'
                 })
             }
@@ -331,7 +331,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
                     section: 'Experience',
                     item: `${exp.company || `Entry ${index + 1}`} - Technologies Used`,
                     priority: 'recommended',
-                    studioLink: '/studio/structure/experience',
+                    studioLink: '/dashboard/edit?tab=experience',
                     description: 'List technologies and tools you used in this role'
                 })
             }
@@ -345,7 +345,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
             section: 'Projects',
             item: 'Project Portfolio',
             priority: 'recommended',
-            studioLink: '/studio/structure/projects',
+            studioLink: '/dashboard/edit?tab=projects',
             description: `Add ${3 - projects.length} more project${projects.length === 2 ? '' : 's'} to showcase your work`
         })
     }
@@ -357,7 +357,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
                 section: 'Projects',
                 item: `${project.title || `Project ${index + 1}`} - Featured Image`,
                 priority: 'critical',
-                studioLink: '/studio/structure/projects',
+                studioLink: '/dashboard/edit?tab=projects',
                 description: 'Add a featured image to showcase your project visually'
             })
         }
@@ -366,7 +366,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
                 section: 'Projects',
                 item: `${project.title || `Project ${index + 1}`} - Description`,
                 priority: 'recommended',
-                studioLink: '/studio/structure/projects',
+                studioLink: '/dashboard/edit?tab=projects',
                 description: 'Add a detailed description (at least 50 characters) explaining your project'
             })
         }
@@ -375,7 +375,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
                 section: 'Projects',
                 item: `${project.title || `Project ${index + 1}`} - Technologies`,
                 priority: 'recommended',
-                studioLink: '/studio/structure/projects',
+                studioLink: '/dashboard/edit?tab=projects',
                 description: 'List the technologies and tools used in this project'
             })
         }
@@ -384,7 +384,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
                 section: 'Projects',
                 item: `${project.title || `Project ${index + 1}`} - Links`,
                 priority: 'optional',
-                studioLink: '/studio/structure/projects',
+                studioLink: '/dashboard/edit?tab=projects',
                 description: 'Add live demo URL or GitHub repository link'
             })
         }
@@ -397,7 +397,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
             section: 'Skills',
             item: 'Skills & Expertise',
             priority: 'optional',
-            studioLink: '/studio/structure/skills',
+            studioLink: '/dashboard/edit?tab=skills',
             description: 'Add more skills to highlight your expertise'
         })
     }
@@ -408,7 +408,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
             section: 'Profile',
             item: 'Social Links',
             priority: 'optional',
-            studioLink: '/studio/structure/profile',
+            studioLink: '/dashboard/edit?tab=profile',
             description: 'Add links to your social media profiles (LinkedIn, GitHub, Twitter, etc.)'
         })
     }
@@ -419,7 +419,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
             section: 'Blog',
             item: 'Blog Posts',
             priority: 'optional',
-            studioLink: '/studio/structure/posts',
+            studioLink: '/dashboard/edit?tab=blog',
             description: 'Share your thoughts and expertise through blog posts'
         })
     } else {
@@ -430,7 +430,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
                     section: 'Blog',
                     item: `${post.title || `Post ${index + 1}`} - Featured Image`,
                     priority: 'optional',
-                    studioLink: '/studio/structure/posts',
+                    studioLink: '/dashboard/edit?tab=blog',
                     description: 'Add a featured image to make your post more engaging'
                 })
             }
@@ -439,7 +439,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
                     section: 'Blog',
                     item: `${post.title || `Post ${index + 1}`} - Excerpt`,
                     priority: 'optional',
-                    studioLink: '/studio/structure/posts',
+                    studioLink: '/dashboard/edit?tab=blog',
                     description: 'Add an excerpt/summary for your blog post'
                 })
             }
@@ -451,7 +451,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
             section: 'Profile',
             item: 'Location',
             priority: 'optional',
-            studioLink: '/studio/structure/profile',
+            studioLink: '/dashboard/edit?tab=profile',
             description: 'Add your location (city, country, or "Remote")'
         })
     }
@@ -461,7 +461,7 @@ export function getMissingElements(portfolioData: any): MissingElement[] {
             section: 'Profile',
             item: 'Email Address',
             priority: 'recommended',
-            studioLink: '/studio/structure/profile',
+            studioLink: '/dashboard/edit?tab=profile',
             description: 'Add your email so visitors can contact you'
         })
     }

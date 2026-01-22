@@ -20,7 +20,9 @@ const socialIcons: Record<string, any> = {
     email: Mail,
 }
 
-export function CreativeHero({ name, tagline, bio, avatar, socialLinks, nextSectionId }: HeroProps) {
+import { PortfolioAnalyzer } from '@/components/PortfolioAnalyzer'
+
+export function CreativeHero({ name, tagline, bio, avatar, socialLinks, nextSectionId, isOwner, portfolioData }: HeroProps) {
     const scrollToNext = () => {
         if (nextSectionId) {
             document.getElementById(nextSectionId)?.scrollIntoView({ behavior: 'smooth' })
@@ -168,14 +170,13 @@ export function CreativeHero({ name, tagline, bio, avatar, socialLinks, nextSect
                 transition={{ duration: 5, repeat: Infinity }}
                 className="absolute top-20 right-20 w-40 h-40 rounded-full bg-gradient-to-br from-pink-500/30 to-transparent blur-3xl"
             />
-            <motion.div
-                animate={{
-                    y: [0, 30, 0],
-                    x: [0, -20, 0],
-                }}
-                transition={{ duration: 7, repeat: Infinity }}
-                className="absolute bottom-20 left-20 w-60 h-60 rounded-full bg-gradient-to-br from-cyan-500/30 to-transparent blur-3xl"
+            className="absolute bottom-20 left-20 w-60 h-60 rounded-full bg-gradient-to-br from-cyan-500/30 to-transparent blur-3xl"
             />
+
+            {/* Portfolio Analyzer for Owner */}
+            {isOwner && portfolioData && (
+                <PortfolioAnalyzer portfolioData={portfolioData} />
+            )}
         </section>
     )
 }

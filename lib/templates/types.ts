@@ -19,6 +19,8 @@ export interface HeroProps {
         url: string
     }>
     nextSectionId?: string
+    isOwner?: boolean
+    portfolioData?: any
 }
 
 export interface AboutProps {
@@ -116,6 +118,8 @@ export interface NavProps {
     username: string
     sections?: string[]
     portfolioScore?: PortfolioScore
+    isOwner?: boolean
+    portfolioData?: any
 }
 
 /**

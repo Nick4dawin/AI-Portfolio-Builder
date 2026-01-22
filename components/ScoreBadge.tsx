@@ -144,16 +144,18 @@ interface ScoreBadgeWithTooltipProps extends ScoreBadgeProps {
         score: number
         maxScore: number
     }>
+    align?: 'left' | 'right'
 }
 
-export function ScoreBadgeWithTooltip({ score, categories, size = 'md', showLabel }: ScoreBadgeWithTooltipProps) {
+export function ScoreBadgeWithTooltip({ score, categories, size = 'md', showLabel, align = 'right' }: ScoreBadgeWithTooltipProps) {
     return (
         <div className="group relative">
             <ScoreBadge score={score} size={size} showLabel={showLabel} />
 
             {/* Tooltip */}
             {categories && (
-                <div className="absolute top-full right-0 mt-2 w-64 p-4 bg-popover border rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                <div className={`absolute top-full mt-2 w-64 p-4 bg-popover border rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 ${align === 'left' ? 'left-0' : 'right-0'
+                    }`}>
                     <div className="space-y-3">
                         <div>
                             <h4 className="font-semibold mb-1">Portfolio Completeness</h4>

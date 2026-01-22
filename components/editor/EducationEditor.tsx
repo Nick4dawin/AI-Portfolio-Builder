@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from 'sonner'
 import { Loader2, Plus, Trash2, Edit, Calendar, GraduationCap } from 'lucide-react'
+import { LogoUpload } from '@/components/LogoUpload'
 
 interface Education {
     _id?: string
@@ -18,6 +19,7 @@ interface Education {
     endDate?: string
     current: boolean
     description?: string
+    logo?: string
 }
 
 export function EducationEditor() {
@@ -96,6 +98,7 @@ export function EducationEditor() {
         startDate: '',
         current: false,
         description: '',
+        logo: '',
     })
 
     const formatDate = (dateString?: string) => {

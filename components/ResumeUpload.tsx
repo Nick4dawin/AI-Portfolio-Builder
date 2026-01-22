@@ -215,13 +215,62 @@ export function ResumeUpload({ onStateChange }: ResumeUploadProps = {}) {
     if (parsedData) {
         return (
             <div className="space-y-6">
+                {/* ATS Score Card */}
+                {parsedData.atsScore !== undefined && (
+                    <div className="p-6 bg-white dark:bg-gray-800 rounded-xl border border-border shadow-sm mb-4">
+                        <div className="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 className="text-lg font-bold flex items-center gap-2">
+                                    <Sparkles className="h-5 w-5 text-yellow-500" />
+                                    ATS Score
+                                </h3>
+                                <p className="text-sm text-muted-foreground">Based on industry standards</p>
+                            </div>
+                            <div className={`text-3xl font-bold ${parsedData.atsScore >= 70 ? 'text-green-600' : parsedData.atsScore >= 50 ? 'text-yellow-600' : 'text-red-600'}`}>
+                                {parsedData.atsScore}/100
+                            </div>
+                        </div>
+
+                        {/* Breakdown */}
+                        <div className="grid grid-cols-3 gap-2 mb-4 text-center">
+                            <div className="p-2 bg-muted rounded-lg">
+                                <div className="text-xs text-muted-foreground">Completeness</div>
+                                <div className="font-semibold">{parsedData.atsBreakdown?.completeness || 0}/30</div>
+                            </div>
+                            <div className="p-2 bg-muted rounded-lg">
+                                <div className="text-xs text-muted-foreground">Impact</div>
+                                <div className="font-semibold">{parsedData.atsBreakdown?.impact || 0}/40</div>
+                            </div>
+                            <div className="p-2 bg-muted rounded-lg">
+                                <div className="text-xs text-muted-foreground">Skills</div>
+                                <div className="font-semibold">{parsedData.atsBreakdown?.skills || 0}/30</div>
+                            </div>
+                        </div>
+
+                        {/* Feedback */}
+                        {parsedData.atsFeedback && parsedData.atsFeedback.length > 0 && (
+                            <div className="space-y-2">
+                                <p className="text-xs font-semibold uppercase text-muted-foreground">Improvements Needed:</p>
+                                <ul className="space-y-1">
+                                    {parsedData.atsFeedback.map((tip: string, idx: number) => (
+                                        <li key={idx} className="text-sm flex items-start gap-2 text-orange-700 dark:text-orange-400">
+                                            <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                                            <span>{tip}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </div>
+                )}
+
                 <div className="p-6 bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-200 dark:border-green-800">
                     <h3 className="text-lg font-semibold flex items-center gap-2 mb-4">
                         <Check className="h-5 w-5 text-green-600" />
                         Resume Parsed Successfully
                     </h3>
                     <div className="space-y-2 text-sm text-muted-foreground">
-                        <p className="font-semibold text-foreground">We found:</p>
+                        <p className="font-semibold text-foreground">We extracted:</p>
                         <ul className="list-disc list-inside space-y-1">
                             <li>{parsedData.personalInfo?.fullName || 'Profile information'}</li>
                             <li><span className="font-medium">{parsedData.education?.length || 0}</span> Education {parsedData.education?.length === 1 ? 'entry' : 'entries'}</li>

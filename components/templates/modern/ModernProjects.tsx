@@ -40,7 +40,7 @@ export function ModernProjects({ projects, featured = false }: ProjectsProps) {
                             className="group cursor-pointer"
                         >
                             {/* Image Container */}
-                            <div className="relative aspect-[16/10] bg-modern-tertiary rounded-xl overflow-hidden mb-8">
+                            <div className="relative aspect-[16/10] bg-modern-tertiary rounded-xl overflow-hidden mb-8 transition-all duration-500 group-hover:aspect-[16/8]">
                                 <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity z-10 duration-500" />
 
                                 <div className="absolute top-6 right-6 z-20 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 flex gap-2">
@@ -61,7 +61,7 @@ export function ModernProjects({ projects, featured = false }: ProjectsProps) {
                                         src={project.featuredImage.url}
                                         alt={project.featuredImage.alt}
                                         fill
-                                        className="object-cover transition-transform duration-700 group-hover:scale-105"
+                                        className="object-cover transition-transform duration-700 group-hover:scale-95"
                                     />
                                 ) : (
                                     <div className="w-full h-full flex items-center justify-center">
@@ -72,13 +72,21 @@ export function ModernProjects({ projects, featured = false }: ProjectsProps) {
 
                             {/* Content */}
                             <div className="flex justify-between items-start gap-4">
-                                <div>
+                                <div className="flex-1">
                                     <h3 className="text-2xl font-medium text-modern-primary mb-2 group-hover:text-modern-secondary transition-colors">
                                         {project.title}
                                     </h3>
+
+                                    {/* Description - Revealed on Hover */}
+                                    <div className="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] transition-all duration-500 ease-out mb-2">
+                                        <p className="text-modern-secondary overflow-hidden leading-relaxed opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100">
+                                            {project.shortDescription}
+                                        </p>
+                                    </div>
+
                                     <div className="flex flex-wrap gap-2 text-sm text-modern-secondary">
-                                        {project.technologies?.slice(0, 3).map((tech, i) => (
-                                            <span key={i} className="after:content-['•'] after:ml-2 last:after:content-none">
+                                        {project.technologies?.map((tech, i) => (
+                                            <span key={i} className="bg-gray-100 px-2 py-1 rounded text-xs text-modern-primary">
                                                 {tech}
                                             </span>
                                         ))}

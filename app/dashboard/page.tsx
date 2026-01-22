@@ -74,7 +74,7 @@ export default async function DashboardPage() {
 
                     {/* Quick Links */}
                     {hasProfile && (
-                        <div className="mb-12 grid md:grid-cols-2 gap-6">
+                        <div className="mb-12 grid md:grid-cols-3 gap-6">
                             {/* Change Template */}
                             <Link
                                 href="/dashboard/templates"
@@ -111,6 +111,24 @@ export default async function DashboardPage() {
                                     </div>
                                 </div>
                             </Link>
+
+                            {/* ATS Analysis */}
+                            <Link
+                                href="/dashboard/ats-analysis"
+                                className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/20 dark:to-emerald-950/20 p-6 rounded-xl border-2 border-green-200 dark:border-green-800 hover:border-green-400 transition-all group"
+                            >
+                                <div className="flex items-center gap-4">
+                                    <div className="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                                        <FileText className="w-6 h-6 text-white" />
+                                    </div>
+                                    <div className="flex-1">
+                                        <h3 className="font-semibold text-lg mb-1">ATS Analysis</h3>
+                                        <p className="text-sm text-muted-foreground">
+                                            Analyze your resume for ATS
+                                        </p>
+                                    </div>
+                                </div>
+                            </Link>
                         </div>
                     )}
 
@@ -126,9 +144,12 @@ export default async function DashboardPage() {
                                     <p className="text-muted-foreground mb-6">
                                         Download your complete portfolio as a static website ready for deployment to Netlify, Vercel, or any static hosting platform. Just unzip and upload!
                                     </p>
-                                    <div className="flex gap-3">
+                                    <div className="flex gap-3 flex-wrap">
                                         <ExportButton username={username} />
                                         <CopyLinkButton url={`${baseUrl}/${username}`} />
+                                        <Button asChild variant="secondary">
+                                            <Link href="/dashboard/resume">View PDF Resume</Link>
+                                        </Button>
                                     </div>
                                 </div>
                             </div>

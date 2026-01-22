@@ -24,17 +24,19 @@ export default function HomePage() {
                         <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full mb-8">
                             <Sparkles className="h-4 w-4 text-primary" />
                             <span className="text-sm font-medium text-primary">
-                                Build, Manage, and Export Your Portfolio
+                                The Future of Portfolio Building
                             </span>
                         </div>
 
-                        <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold mb-6 bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">
-                            Portfolio Builder
-                        </h1>
+                        <div className="flex justify-center mb-10">
+                            <img src="/assets/Folium_Logo_Full.svg" alt="Folium Logo" className="h-40 w-auto object-contain" />
+                        </div>
+
+                        {/* Text removed as it's now in the logo */}
 
                         <p className="text-xl sm:text-2xl text-muted-foreground mb-12 max-w-2xl mx-auto">
-                            Create stunning developer portfolios powered by Sanity CMS.
-                            Fully customizable, multi-tenant, and exportable.
+                            The intelligent portfolio builder for developers and creatives.
+                            Powered by AI, built for you.
                         </p>
 
                         {/* CTA Buttons */}

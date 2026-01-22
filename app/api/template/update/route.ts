@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
-import { adminClient } from '@/lib/sanity-admin'
+import { createOrUpdateUser, getUserByClerkId } from '@/lib/portfolio-data'
+import { connectDB } from '@/lib/mongodb'
+import User from '@/lib/models/User'
 
 /**
  * Update Template API
@@ -23,48 +25,32 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'Template ID required' }, { status: 400 })
         }
 
-        // Find user's Sanity user document first
-        const sanityUser = await adminClient.fetch(
-            `*[_type == "portfolioUser" && clerkUserId == $userId][0]`,
-            { userId }
+        await connectDB()
+
+        // Update the template in MongoDB
+        const updatedUser = await User.findOneAndUpdate(
+            { clerkUserId: userId },
+            {
+                $set: {
+                    selectedTemplate: templateId,
+                    'profile.selectedTemplate': templateId
+                }
+            },
+            { new: true }
         )
 
-        console.log('Sanity user found:', !!sanityUser)
-
-        // Find user's profile - try both clerkUserId and user reference
-        let profile = await adminClient.fetch(
-            `*[_type == "profile" && clerkUserId == $userId][0]`,
-            { userId }
-        )
-
-        // If not found by clerkUserId, try by user reference
-        if (!profile && sanityUser) {
-            console.log('Profile not found by clerkUserId, trying by user reference')
-            profile = await adminClient.fetch(
-                `*[_type == "profile" && user._ref == $userRef][0]`,
-                { userRef: sanityUser._id }
-            )
+        if (!updatedUser) {
+            console.log('User not found in MongoDB')
+            // Fallback: This shouldn't happen if user exists, but if it does, we might need to handle it.
+            // But usually user should exist by now.
+            return NextResponse.json({ error: 'User not found' }, { status: 404 })
         }
 
-        console.log('Profile found:', !!profile)
-
-        if (!profile) {
-            console.log('Profile not found after all attempts')
-            return NextResponse.json({ error: 'Profile not found' }, { status: 404 })
-        }
-
-        // Update the template
-        console.log('Updating template to:', templateId)
-        const updatedProfile = await adminClient
-            .patch(profile._id)
-            .set({ selectedTemplate: templateId })
-            .commit()
-
-        console.log('Template updated successfully')
+        console.log('Template updated successfully to:', templateId)
 
         return NextResponse.json({
             success: true,
-            profile: updatedProfile
+            template: templateId
         })
     } catch (error) {
         console.error('Update template error:', error)

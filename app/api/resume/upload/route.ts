@@ -3,6 +3,7 @@ import { auth } from '@clerk/nextjs/server'
 import { parseResumeWithAI } from '@/lib/ai/gemini'
 import mammoth from 'mammoth'
 import { extractText } from 'unpdf'
+import { calculateATSScore } from '@/lib/ats-score'
 
 async function extractTextFromPDF(buffer: Buffer): Promise<string> {
     try {
@@ -77,7 +78,24 @@ export async function POST(req: NextRequest) {
             })
         }
 
-        return NextResponse.json(parsedData)
+        // Calculate ATS Score
+        const atsResult = calculateATSScore({
+            experiences: parsedData.experience,
+            education: parsedData.education,
+            skills: parsedData.skills,
+            bio: parsedData.bio,
+            fullName: parsedData.personalInfo?.name,
+            email: parsedData.personalInfo?.email,
+            phone: parsedData.personalInfo?.phone,
+            links: parsedData.personalInfo?.links
+        })
+
+        return NextResponse.json({
+            ...parsedData,
+            atsScore: atsResult.score,
+            atsBreakdown: atsResult.breakdown,
+            atsFeedback: atsResult.feedback
+        })
     } catch (error) {
         console.error('Error processing resume:', error)
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

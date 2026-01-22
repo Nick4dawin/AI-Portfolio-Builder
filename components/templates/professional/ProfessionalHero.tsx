@@ -20,7 +20,9 @@ const socialIcons: Record<string, any> = {
     email: Mail,
 }
 
-export function ProfessionalHero({ name, tagline, bio, avatar, socialLinks, nextSectionId }: HeroProps) {
+import { PortfolioAnalyzer } from '@/components/PortfolioAnalyzer'
+
+export function ProfessionalHero({ name, tagline, bio, avatar, socialLinks, nextSectionId, isOwner, portfolioData }: HeroProps) {
     const scrollToNext = () => {
         if (nextSectionId) {
             document.getElementById(nextSectionId)?.scrollIntoView({ behavior: 'smooth' })
@@ -187,6 +189,11 @@ export function ProfessionalHero({ name, tagline, bio, avatar, socialLinks, next
                     <ChevronDown className="w-6 h-6" />
                 </motion.button>
             </motion.div>
+
+            {/* Portfolio Analyzer for Owner */}
+            {isOwner && portfolioData && (
+                <PortfolioAnalyzer portfolioData={portfolioData} />
+            )}
         </section>
     )
 }

@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { User, Briefcase, GraduationCap, Code, FileText, Settings, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { ProfileEditor } from '@/components/editor/ProfileEditor'
 import { ProjectEditor } from '@/components/editor/ProjectEditor'
 import { ExperienceEditor } from '@/components/editor/ExperienceEditor'
@@ -14,7 +15,9 @@ import { SkillsEditor } from '@/components/editor/SkillsEditor'
 import { PostEditor } from '@/components/editor/PostEditor'
 
 export default function EditPortfolioPage() {
-    const [activeTab, setActiveTab] = useState('profile')
+    const searchParams = useSearchParams()
+    const initialTab = searchParams.get('tab') || 'profile'
+    const [activeTab, setActiveTab] = useState(initialTab)
 
     return (
         <div className="container mx-auto py-8 px-4 max-w-6xl">

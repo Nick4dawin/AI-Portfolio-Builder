@@ -108,13 +108,6 @@ export function ModernExperience({ experiences }: { experiences: ExperienceProps
                                     <p className="text-modern-secondary max-w-2xl line-clamp-2 mb-6 group-hover:line-clamp-none transition-all">
                                         {exp.description}
                                     </p>
-
-                                    {/* Images Row (Mocked styling based on image 2) */}
-                                    <div className="hidden group-hover:flex gap-4 mt-8 pb-2 overflow-x-auto">
-                                        {[1, 2, 3].map((i) => (
-                                            <div key={i} className="w-64 h-40 bg-gray-100 rounded-lg flex-shrink-0 animate-fade-in" />
-                                        ))}
-                                    </div>
                                 </div>
 
                                 <div className="flex flex-col items-end gap-6">
@@ -125,9 +118,7 @@ export function ModernExperience({ experiences }: { experiences: ExperienceProps
                                             </span>
                                         ))}
                                     </div>
-                                    <button className="w-12 h-12 rounded-full bg-modern-primary text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity transform translate-x-4 group-hover:translate-x-0">
-                                        <ArrowUpRight className="w-5 h-5" />
-                                    </button>
+                                    {/* Link button removed as requested */}
                                 </div>
                             </div>
                         </motion.div>

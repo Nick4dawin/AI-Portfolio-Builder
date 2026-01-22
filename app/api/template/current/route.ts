@@ -1,6 +1,7 @@
 import { auth } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
-import { sanityClient } from '@/lib/sanity'
+import { connectDB } from '@/lib/mongodb'
+import User from '@/lib/models/User'
 
 /**
  * GET /api/template/current
@@ -17,14 +18,9 @@ export async function GET() {
             )
         }
 
-        // Get user from Sanity
-        const user = await sanityClient.fetch(
-            `*[_type == "user" && clerkId == $userId][0]{
-                _id,
-                username
-            }`,
-            { userId }
-        )
+        await connectDB()
+
+        const user = await User.findOne({ clerkUserId: userId }).lean()
 
         if (!user) {
             return NextResponse.json(
@@ -33,16 +29,9 @@ export async function GET() {
             )
         }
 
-        // Get profile with selected template
-        const profile = await sanityClient.fetch(
-            `*[_type == "profile" && user._ref == $userId][0]{
-                selectedTemplate
-            }`,
-            { userId: user._id }
-        )
-
+        // Return selected template, default to 'professional' if not set
         return NextResponse.json({
-            selectedTemplate: profile?.selectedTemplate || 'professional'
+            selectedTemplate: user.selectedTemplate || 'professional'
         })
     } catch (error) {
         console.error('[Template Current] Error:', error)

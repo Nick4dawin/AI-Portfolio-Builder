@@ -77,8 +77,11 @@ export function Navigation({ username, name, portfolioData }: NavigationProps) {
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-16">
                     {/* Logo / Brand */}
-                    <Link href={basePath || '/'} className="text-xl font-bold">
-                        {name ? `${name}'s Portfolio` : (username ? `${username}'s Portfolio` : 'Portfolio Builder')}
+                    <Link href={basePath || '/'} className="flex items-center gap-2 font-bold text-xl">
+                        <img src="/assets/Folium_Logo_Full.svg" alt="Folium Logo" className="h-10 w-auto object-contain" />
+                        {name || username ? (
+                            <span>{name ? `| ${name}'s Portfolio` : `| ${username}`}</span>
+                        ) : null}
                     </Link>
 
                     {/* Desktop Navigation */}

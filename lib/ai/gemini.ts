@@ -109,3 +109,54 @@ export async function parseResumeWithAI(text: string) {
     throw new Error('Failed to parse AI response')
   }
 }
+
+export async function analyzeForATS(text: string) {
+  const prompt = `
+    You are an expert Applicant Tracking System (ATS) auditor and Resume Coach. 
+    Analyze the following resume text as an ATS would see it.
+    
+    Resume Text:
+    ${text}
+    
+    Provide a strict and critical analysis in the following JSON format:
+    {
+      "score": number (0-100),
+      "breakdown": {
+        "completeness": number (0-30),
+        "impact": number (0-40),
+        "skills": number (0-30),
+        "formatting": number (0-100, estimate based on text structure)
+      },
+      "feedback": [
+        "string (specific, actionable advice - start with action verbs)",
+        "string",
+        "string"
+      ],
+      "keywords": {
+        "found": ["string"],
+        "missing": ["string (suggested industry keywords based on the content)"]
+      }
+    }
+    
+    Scoring Criteria:
+    - 0-30 Completeness: Contact info, clear sections, education, experience present.
+    - 0-40 Impact: Use of numbers, metrics, action verbs, and clear results.
+    - 0-30 Skills: Relevance of hard/soft skills to the implied role.
+    
+    Return ONLY the valid JSON.
+  `
+
+  const result = await withRetry(async () => {
+    const aiResult = await model.generateContent(prompt)
+    const response = await aiResult.response
+    return response.text()
+  }, 3, 2000)
+
+  try {
+    const jsonString = result.replace(/```json\n?|\n?```/g, '').trim()
+    return JSON.parse(jsonString)
+  } catch (error) {
+    console.error('Error parsing ATS Analysis response:', error)
+    throw new Error('Failed to parse ATS analysis')
+  }
+}

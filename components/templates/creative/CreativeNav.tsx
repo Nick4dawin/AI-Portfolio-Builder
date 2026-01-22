@@ -9,12 +9,16 @@ import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
 
+import { ScoreBadgeWithTooltip } from '@/components/ScoreBadge'
+import { PortfolioScore } from '@/lib/portfolio-score'
+
 interface CreativeNavProps {
     username: string
     sections?: string[]
+    portfolioScore?: PortfolioScore
 }
 
-export function CreativeNav({ username, sections = ['About', 'Projects', 'Experience', 'Education', 'Skills', 'Blog'] }: CreativeNavProps) {
+export function CreativeNav({ username, sections = ['About', 'Projects', 'Experience', 'Education', 'Skills', 'Blog'], portfolioScore }: CreativeNavProps) {
     const [isScrolled, setIsScrolled] = useState(false)
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
@@ -39,19 +43,31 @@ export function CreativeNav({ username, sections = ['About', 'Projects', 'Experi
             initial={{ y: -100 }}
             animate={{ y: 0 }}
             className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled
-                    ? 'bg-black/95 backdrop-blur-lg border-b-2 border-pink-500/50'
-                    : 'bg-black/50 backdrop-blur-sm'
+                ? 'bg-black/95 backdrop-blur-lg border-b-2 border-pink-500/50'
+                : 'bg-black/50 backdrop-blur-sm'
                 }`}
         >
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-16">
-                    {/* Logo */}
-                    <button
-                        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                        className="text-xl font-black bg-gradient-to-r from-pink-500 to-cyan-500 bg-clip-text text-transparent hover:opacity-80 transition-opacity"
-                    >
-                        {username}'s Portfolio
-                    </button>
+                    <div className="flex items-center gap-4">
+                        {/* Logo */}
+                        <button
+                            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                            className="text-xl font-black bg-gradient-to-r from-pink-500 to-cyan-500 bg-clip-text text-transparent hover:opacity-80 transition-opacity"
+                        >
+                            {username}'s Portfolio
+                        </button>
+
+                        {/* Score Badge */}
+                        {portfolioScore && (
+                            <ScoreBadgeWithTooltip
+                                score={portfolioScore.overall}
+                                categories={portfolioScore.categories}
+                                size="sm"
+                                align="left"
+                            />
+                        )}
+                    </div>
 
                     {/* Desktop Navigation */}
                     <div className="hidden md:flex items-center gap-6">

@@ -10,7 +10,9 @@ import { motion } from 'framer-motion'
 import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import type { HeroProps } from '@/lib/templates/types'
 
-export function ModernHero({ name, tagline, bio, avatar, nextSectionId }: HeroProps) {
+import { PortfolioAnalyzer } from '@/components/PortfolioAnalyzer'
+
+export function ModernHero({ name, tagline, bio, avatar, nextSectionId, isOwner, portfolioData }: HeroProps) {
     const scrollToNext = () => {
         if (nextSectionId) {
             const element = document.getElementById(nextSectionId) || document.getElementById('experience')
@@ -96,16 +98,12 @@ export function ModernHero({ name, tagline, bio, avatar, nextSectionId }: HeroPr
                 </div>
             </div>
 
-            {/* Bottom: Scroll Down */}
-            <div className="container mx-auto px-4 md:px-8 mt-12">
-                <button
-                    onClick={scrollToNext}
-                    className="flex flex-col gap-2 items-start text-sm font-medium text-modern-secondary hover:text-modern-primary transition-colors group pl-24"
-                >
-                    <span className="transform -rotate-90 origin-bottom-left translate-x-2">2026</span>
-                    Scroll down <ArrowDown className="w-4 h-4 group-hover:translate-y-1 transition-transform" />
-                </button>
-            </div>
-        </section>
+            {/* Portfolio Analyzer for Owner */}
+            {
+                isOwner && portfolioData && (
+                    <PortfolioAnalyzer portfolioData={portfolioData} />
+                )
+            }
+        </section >
     )
 }

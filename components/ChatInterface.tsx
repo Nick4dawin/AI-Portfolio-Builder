@@ -12,21 +12,51 @@ interface Message {
 }
 
 export function ChatInterface() {
-    const [messages, setMessages] = useState<Message[]>([
-        { role: 'assistant', content: "Hi! I'm your AI portfolio assistant. I can help you write your bio, describe your projects, or structure your experience. What should we work on today?" }
-    ])
+    const [messages, setMessages] = useState<Message[]>([])
     const [input, setInput] = useState('')
-    const [isLoading, setIsLoading] = useState(false)
+    const [isLoading, setIsLoading] = useState(true) // Start loading immediately
     const [isSaving, setIsSaving] = useState(false)
     const [saved, setSaved] = useState(false)
+    const [hasInitialized, setHasInitialized] = useState(false)
     const scrollRef = useRef<HTMLDivElement>(null)
     const router = useRouter()
+
+    useEffect(() => {
+        // Auto-trigger welcome message
+        if (!hasInitialized && messages.length === 0) {
+            const initChat = async () => {
+                setHasInitialized(true)
+                try {
+                    // Send a hidden "system" trigger to get the AI to analyze the profile
+                    const response = await fetch('/api/chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            messages: [{ role: 'user', content: "Analyze my current portfolio context and give me a brief, one-sentence specific recommendation or question to improve it. Be friendly." }]
+                        })
+                    })
+
+                    if (!response.ok) throw new Error('Failed to init chat')
+
+                    const data = await response.json()
+                    setMessages([{ role: 'assistant', content: data.content }])
+                } catch (error) {
+                    console.error("Init chat error:", error)
+                    // Fallback if API fails
+                    setMessages([{ role: 'assistant', content: "Hi! I'm your AI portfolio assistant. How can I help you today?" }])
+                } finally {
+                    setIsLoading(false)
+                }
+            }
+            initChat()
+        }
+    }, [hasInitialized, messages.length])
 
     useEffect(() => {
         if (scrollRef.current) {
             scrollRef.current.scrollIntoView({ behavior: 'smooth' })
         }
-    }, [messages])
+    }, [messages, isLoading])
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()

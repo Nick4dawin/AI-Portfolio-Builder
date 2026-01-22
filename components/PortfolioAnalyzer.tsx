@@ -170,7 +170,7 @@ export function PortfolioAnalyzer({ portfolioData }: PortfolioAnalyzerProps) {
                                                                     rel="noopener noreferrer"
                                                                     className="flex items-center gap-1"
                                                                 >
-                                                                    <span>Add in Studio</span>
+                                                                    <span>Edit in Dashboard</span>
                                                                     <ExternalLink className="w-3 h-3" />
                                                                 </a>
                                                             </Button>

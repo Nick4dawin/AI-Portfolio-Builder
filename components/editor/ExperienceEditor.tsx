@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from 'sonner'
 import { Loader2, Plus, Trash2, Edit, Calendar, MapPin, Building } from 'lucide-react'
+import { LogoUpload } from '@/components/LogoUpload'
 
 interface Experience {
     _id?: string
@@ -20,6 +21,7 @@ interface Experience {
     current: boolean
     description?: string
     technologies: string[]
+    companyLogo?: string
 }
 
 export function ExperienceEditor() {
@@ -102,6 +104,7 @@ export function ExperienceEditor() {
         current: false,
         description: '',
         technologies: [],
+        companyLogo: '',
     })
 
     const formatDate = (dateString?: string) => {
@@ -224,6 +227,13 @@ export function ExperienceEditor() {
                                     <Input
                                         value={editing.company}
                                         onChange={(e) => setEditing({ ...editing, company: e.target.value })}
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <LogoUpload
+                                        label="Company Logo"
+                                        initialUrl={editing.companyLogo}
+                                        onUpload={(url) => setEditing({ ...editing, companyLogo: url })}
                                     />
                                 </div>
                                 <div>
