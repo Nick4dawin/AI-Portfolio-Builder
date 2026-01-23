@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from 'sonner'
 import { Loader2, Upload } from 'lucide-react'
+import { PhotoUpload } from '@/components/PhotoUpload'
 
 export function ProfileEditor() {
     const [loading, setLoading] = useState(false)
@@ -16,6 +17,7 @@ export function ProfileEditor() {
         tagline: '',
         bio: '',
         location: '',
+        avatarUrl: '',
         selectedTemplate: 'professional',
         socialLinks: [] as Array<{ platform: string; url: string }>,
     })
@@ -34,6 +36,7 @@ export function ProfileEditor() {
                     tagline: data.tagline || '',
                     bio: data.bio || '',
                     location: data.location || '',
+                    avatarUrl: data.avatarUrl || data.imageUrl || '',
                     selectedTemplate: data.selectedTemplate || 'professional',
                     socialLinks: data.socialLinks || [],
                 })
@@ -89,7 +92,15 @@ export function ProfileEditor() {
                 <CardTitle>Profile Information</CardTitle>
                 <CardDescription>Update your basic profile details</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-6">
+                <div className="space-y-4">
+                    <Label>Profile Photo</Label>
+                    <PhotoUpload
+                        initialUrl={profile.avatarUrl}
+                        onComplete={fetchProfile}
+                    />
+                </div>
+
                 <div className="space-y-2">
                     <Label htmlFor="tagline">Tagline</Label>
                     <Input

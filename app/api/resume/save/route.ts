@@ -112,12 +112,12 @@ export async function POST(req: NextRequest) {
 
         // 6. Add Skills
         if (data.skills && Array.isArray(data.skills)) {
-            const skillDocs = data.skills.map((skillName: string) => ({
+            const skillDocs = data.skills.map((skillItem: any) => ({
                 userId: mongoUser._id,
                 clerkUserId: userId,
-                name: skillName,
-                category: 'other',
-                proficiency: 'intermediate',
+                name: typeof skillItem === 'string' ? skillItem : skillItem.name,
+                category: typeof skillItem === 'string' ? 'other' : (skillItem.category || 'other'),
+                proficiency: typeof skillItem === 'string' ? 'intermediate' : (skillItem.proficiency || 'intermediate'),
             }))
             await Skill.insertMany(skillDocs)
         }

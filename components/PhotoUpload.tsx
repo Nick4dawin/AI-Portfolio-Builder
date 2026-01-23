@@ -6,18 +6,19 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Upload, Image as ImageIcon, Loader2, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import Image from 'next/image'
 
 interface PhotoUploadProps {
+    initialUrl?: string | null
     onComplete?: () => void
 }
 
-export function PhotoUpload({ onComplete }: PhotoUploadProps) {
+export function PhotoUpload({ initialUrl, onComplete }: PhotoUploadProps) {
     const [photo, setPhoto] = useState<File | null>(null)
-    const [preview, setPreview] = useState<string | null>(null)
+    const [preview, setPreview] = useState<string | null>(initialUrl || null)
     const [isUploading, setIsUploading] = useState(false)
     const [isUploaded, setIsUploaded] = useState(false)
 
@@ -33,6 +34,13 @@ export function PhotoUpload({ onComplete }: PhotoUploadProps) {
             reader.readAsDataURL(file)
         }
     }
+
+    // Update preview when initialUrl changes
+    useEffect(() => {
+        if (initialUrl && !photo) {
+            setPreview(initialUrl)
+        }
+    }, [initialUrl, photo])
 
     const handleUpload = async () => {
         if (!photo) return

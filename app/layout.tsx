@@ -1,4 +1,5 @@
 import './globals.css'
+// Force style refresh
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import { ClerkProvider } from '@/components/ClerkProvider'
