@@ -9,6 +9,7 @@ import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Menu, X, ArrowUpRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import Image from 'next/image'
 
 import { ScoreBadgeWithTooltip } from '@/components/ScoreBadge'
 import { PortfolioScore } from '@/lib/portfolio-score'
@@ -56,9 +57,16 @@ export function ModernNav({ username, sections = ['About Me', 'Portfolio', 'Serv
                             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                             className="text-2xl font-bold text-modern-primary"
                         >
+
                             <span className="sr-only">Home</span>
                             {/* Abstract Fox/Logo Icon representation */}
-                            <img src="/assets/Folium_Logo_Icon.svg" alt="Folium Logo" className="w-8 h-8 object-contain" />
+                            <Image
+                                src="/assets/Folium_Logo_Icon.svg"
+                                alt="Folium Logo"
+                                width={32}
+                                height={32}
+                                className="w-8 h-8 object-contain"
+                            />
                         </button>
 
                         {/* Score Badge */}

@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
         console.log(`[Export] Fetching portfolio data for: ${username}`)
         const portfolioData = await getUserPortfolio(username)
 
-        if (!portfolioData.profile) {
+        if (!portfolioData || !portfolioData.profile) {
             return NextResponse.json(
                 { error: 'Portfolio not found' },
                 { status: 404 }

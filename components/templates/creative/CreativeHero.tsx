@@ -170,7 +170,7 @@ export function CreativeHero({ name, tagline, bio, avatar, socialLinks, nextSect
                 transition={{ duration: 5, repeat: Infinity }}
                 className="absolute top-20 right-20 w-40 h-40 rounded-full bg-gradient-to-br from-pink-500/30 to-transparent blur-3xl"
             />
-            className="absolute bottom-20 left-20 w-60 h-60 rounded-full bg-gradient-to-br from-cyan-500/30 to-transparent blur-3xl"
+            <div className="absolute bottom-20 left-20 w-60 h-60 rounded-full bg-gradient-to-br from-cyan-500/30 to-transparent blur-3xl"
             />
 
             {/* Portfolio Analyzer for Owner */}

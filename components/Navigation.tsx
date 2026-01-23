@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { Menu, X } from 'lucide-react'
@@ -76,9 +77,17 @@ export function Navigation({ username, name, portfolioData }: NavigationProps) {
         <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-lg border-b">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-16">
+
                     {/* Logo / Brand */}
                     <Link href={basePath || '/'} className="flex items-center gap-2 font-bold text-xl">
-                        <img src="/assets/Folium_Logo_Full.svg" alt="Folium Logo" className="h-10 w-auto object-contain" />
+                        <Image
+                            src="/assets/Folium_Logo_Full.svg"
+                            alt="Folium Logo"
+                            width={120}
+                            height={40}
+                            className="h-10 w-auto object-contain"
+                            priority
+                        />
                         {name || username ? (
                             <span>{name ? `| ${name}'s Portfolio` : `| ${username}`}</span>
                         ) : null}

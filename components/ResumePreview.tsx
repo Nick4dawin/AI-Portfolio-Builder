@@ -1,7 +1,50 @@
-import { PortfolioData } from '@/lib/templates/types'
-
 interface ResumePreviewProps {
-    data: PortfolioData
+    data: {
+        user?: {
+            username?: string
+            displayName?: string
+            email?: string
+        }
+        profile: {
+            fullName: string
+            email?: string
+            phoneNumber?: string
+            location?: string
+            bio?: string
+            socialLinks?: Array<{
+                platform: string
+                url: string
+            }>
+        }
+        experience?: Array<{
+            company: string
+            position: string
+            location?: string
+            startDate: string | null
+            endDate?: string | null
+            current?: boolean
+            description?: string
+        }>
+        education?: Array<{
+            institution: string
+            degree: string
+            field?: string
+            startDate: string | null
+            endDate?: string | null
+            current?: boolean
+        }>
+        skills?: Array<{
+            name: string
+            category?: string
+        }>
+        projects?: Array<{
+            title: string
+            shortDescription?: string
+            description?: string
+            technologies?: string[]
+            liveUrl?: string
+        }>
+    }
 }
 
 export function ResumePreview({ data }: ResumePreviewProps) {

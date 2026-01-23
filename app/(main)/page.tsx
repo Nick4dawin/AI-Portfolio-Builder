@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { ArrowRight, Users, Download, Sparkles } from 'lucide-react'
 import { HeroCTA } from '@/components/HeroCTA'
@@ -28,8 +29,16 @@ export default function HomePage() {
                             </span>
                         </div>
 
+
                         <div className="flex justify-center mb-10">
-                            <img src="/assets/Folium_Logo_Full.svg" alt="Folium Logo" className="h-40 w-auto object-contain" />
+                            <Image
+                                src="/assets/Folium_Logo_Full.svg"
+                                alt="Folium Logo"
+                                width={160}
+                                height={60}
+                                className="h-40 w-auto object-contain"
+                                priority
+                            />
                         </div>
 
                         {/* Text removed as it's now in the logo */}

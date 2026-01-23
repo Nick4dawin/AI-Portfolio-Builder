@@ -1,4 +1,4 @@
-import { ExperienceProps, EducationProps, SkillsProps, ProfileProps } from '@/lib/templates/types'
+import { ExperienceProps, EducationProps, SkillsProps } from '@/lib/templates/types'
 
 export interface ATSScoreResult {
     score: number
