@@ -4,6 +4,7 @@ import { parseResumeWithAI } from '@/lib/ai/gemini'
 import mammoth from 'mammoth'
 import { extractText } from 'unpdf'
 import { calculateATSScore } from '@/lib/ats-score'
+import { checkAndDeductCredits } from '@/lib/credits'
 
 async function extractTextFromPDF(buffer: Buffer): Promise<string> {
     try {
@@ -23,6 +24,12 @@ export async function POST(req: NextRequest) {
 
         if (!userId) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
+        // Check and deduct credits before processing
+        const creditResult = await checkAndDeductCredits(userId, 'RESUME_UPLOAD')
+        if (!creditResult.success) {
+            return NextResponse.json({ error: creditResult.error }, { status: 403 })
         }
 
         const formData = await req.formData()

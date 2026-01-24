@@ -51,6 +51,10 @@ export async function POST(req: NextRequest) {
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/^-|-$/g, '')
 
+        // Generate placeholder image if not provided
+        const featuredImageUrl = data.featuredImageUrl ||
+            `https://ui-avatars.com/api/?name=${encodeURIComponent(data.title)}&size=800&background=random&color=fff&bold=true&format=png&length=2`
+
         const project = await Project.create({
             userId: user._id,
             clerkUserId: userId,
@@ -58,7 +62,7 @@ export async function POST(req: NextRequest) {
             slug,
             shortDescription: data.shortDescription,
             fullDescription: data.fullDescription,
-            featuredImageUrl: data.featuredImageUrl,
+            featuredImageUrl,
             technologies: data.technologies || [],
             liveUrl: data.liveUrl,
             githubUrl: data.githubUrl,

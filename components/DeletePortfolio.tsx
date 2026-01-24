@@ -21,6 +21,7 @@ import {
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 
 export function DeletePortfolio() {
     const [isDeleting, setIsDeleting] = useState(false)
@@ -46,15 +47,17 @@ export function DeletePortfolio() {
             console.log('Response data:', data)
 
             if (response.ok) {
-                alert('Portfolio deleted successfully!')
+                toast.success('Portfolio deleted successfully!')
                 // Hard refresh to dashboard to ensure clean state
-                window.location.href = '/dashboard'
+                setTimeout(() => {
+                    window.location.href = '/dashboard'
+                }, 1000)
             } else {
-                alert(`Failed to delete portfolio: ${data.error || 'Unknown error'}`)
+                toast.error(`Failed to delete portfolio: ${data.error || 'Unknown error'}`)
             }
         } catch (error) {
             console.error('Delete error:', error)
-            alert('An error occurred. Please try again.')
+            toast.error('An error occurred. Please try again.')
         } finally {
             setIsDeleting(false)
         }

@@ -18,11 +18,25 @@ interface ModernNavProps {
     username: string
     sections?: string[]
     portfolioScore?: PortfolioScore
+    isOwner?: boolean
+    portfolioData?: any
 }
 
-export function ModernNav({ username, sections = ['About Me', 'Portfolio', 'Services', 'Blog'], portfolioScore }: ModernNavProps) {
+export function ModernNav({ username, sections, portfolioScore, isOwner, portfolioData }: ModernNavProps) {
     const [isScrolled, setIsScrolled] = useState(false)
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+
+    // Dynamically determine which sections exist
+    const availableSections: string[] = []
+
+    if (portfolioData?.profile?.bio) availableSections.push('About')
+    if (portfolioData?.projects?.length > 0) availableSections.push('Projects')
+    if (portfolioData?.experience?.length > 0) availableSections.push('Experience')
+    if (portfolioData?.education?.length > 0) availableSections.push('Education')
+    if (portfolioData?.skills?.length > 0) availableSections.push('Skills')
+    if (portfolioData?.posts?.length > 0) availableSections.push('Blog')
+
+    const displaySections = sections || availableSections
 
     useEffect(() => {
         const handleScroll = () => {
@@ -33,8 +47,18 @@ export function ModernNav({ username, sections = ['About Me', 'Portfolio', 'Serv
     }, [])
 
     const scrollToSection = (section: string) => {
-        const id = section.toLowerCase().replace(' ', '-')
-        const element = document.getElementById(id) || document.getElementById(section.toLowerCase())
+        // Map section names to IDs
+        const sectionIdMap: Record<string, string> = {
+            'About': 'about',
+            'Projects': 'projects',
+            'Experience': 'experience',
+            'Education': 'education',
+            'Skills': 'skills',
+            'Blog': 'blog'
+        }
+
+        const id = sectionIdMap[section] || section.toLowerCase().replace(/\s+/g, '-')
+        const element = document.getElementById(id)
         if (element) {
             element.scrollIntoView({ behavior: 'smooth' })
             setIsMobileMenuOpen(false)
@@ -70,7 +94,7 @@ export function ModernNav({ username, sections = ['About Me', 'Portfolio', 'Serv
                         </button>
 
                         {/* Score Badge */}
-                        {portfolioScore && (
+                        {portfolioScore && isOwner && (
                             <ScoreBadgeWithTooltip
                                 score={portfolioScore.overall}
                                 categories={portfolioScore.categories}
@@ -82,7 +106,7 @@ export function ModernNav({ username, sections = ['About Me', 'Portfolio', 'Serv
 
                     {/* Desktop Navigation */}
                     <div className="hidden md:flex items-center gap-8">
-                        {sections.map((section) => (
+                        {displaySections.map((section) => (
                             <button
                                 key={section}
                                 onClick={() => scrollToSection(section)}
@@ -95,7 +119,15 @@ export function ModernNav({ username, sections = ['About Me', 'Portfolio', 'Serv
                 </div>
 
                 {/* Right Side: CTA */}
-                <div className="hidden md:flex items-center">
+                <div className="hidden md:flex items-center gap-4">
+                    {isOwner && (
+                        <a
+                            href="/dashboard"
+                            className="text-sm font-medium text-modern-secondary hover:text-modern-primary transition-colors flex items-center gap-1"
+                        >
+                            ← Back to Dashboard
+                        </a>
+                    )}
                     <a
                         href="mailto:hello@example.com"
                         className="text-sm font-medium text-modern-primary hover:opacity-70 transition-opacity flex items-center gap-1 underline decoration-1 underline-offset-4"
@@ -122,7 +154,7 @@ export function ModernNav({ username, sections = ['About Me', 'Portfolio', 'Serv
                     className="md:hidden absolute top-full left-0 right-0 bg-white border-t border-gray-100 shadow-lg"
                 >
                     <div className="flex flex-col p-4">
-                        {sections.map((section) => (
+                        {displaySections.map((section) => (
                             <button
                                 key={section}
                                 onClick={() => scrollToSection(section)}

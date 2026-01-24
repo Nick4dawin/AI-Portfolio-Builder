@@ -19,6 +19,21 @@ export interface IUser extends Document {
         url: string
     }>
 
+    // SaaS fields
+    credits: number
+    isLifetime: boolean
+    referralCode?: string
+    referredBy?: string
+    hasSeenOnboarding: boolean
+    billingHistory: Array<{
+        invoiceId: string
+        amount: number
+        currency: string
+        status: string
+        item: string
+        date: Date
+    }>
+
     createdAt: Date
     updatedAt: Date
 }
@@ -70,11 +85,47 @@ const UserSchema = new Schema<IUser>(
             enum: ['professional', 'modern', 'creative'],
             default: 'professional',
         },
+        // SaaS Fields
+        credits: {
+            type: Number,
+            default: 10,
+        },
+        isLifetime: {
+            type: Boolean,
+            default: false,
+        },
+        referralCode: {
+            type: String,
+            unique: true,
+            sparse: true,
+            index: true,
+        },
+        referredBy: {
+            type: String, // Clerk ID of the referrer
+        },
+        hasSeenOnboarding: {
+            type: Boolean,
+            default: false,
+        },
+        billingHistory: [
+            {
+                invoiceId: String,
+                amount: Number,
+                currency: String,
+                status: String,
+                item: String, // 'credits_100', 'lifetime', etc.
+                date: {
+                    type: Date,
+                    default: Date.now,
+                },
+            },
+        ],
         socialLinks: [
             {
                 platform: {
                     type: String,
                     enum: ['github', 'linkedin', 'twitter', 'instagram', 'medium', 'devto'],
+                    set: (val: string) => val?.toLowerCase(), // Normalize to lowercase
                 },
                 url: {
                     type: String,
@@ -86,6 +137,14 @@ const UserSchema = new Schema<IUser>(
         timestamps: true,
     }
 )
+
+// Generate Referral Code pre-save
+UserSchema.pre('save', async function () {
+    if (!this.referralCode) {
+        const { nanoid } = await import('nanoid')
+        this.referralCode = nanoid(8).toUpperCase()
+    }
+})
 
 const User: Model<IUser> = mongoose.models.User || mongoose.model<IUser>('User', UserSchema)
 

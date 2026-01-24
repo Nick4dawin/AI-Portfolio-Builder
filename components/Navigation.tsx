@@ -9,6 +9,7 @@ import { Button } from './ui/button'
 import { useAuth, UserButton } from '@clerk/nextjs'
 import { ScoreBadgeWithTooltip } from './ScoreBadge'
 import { calculatePortfolioScore } from '@/lib/portfolio-score'
+import { CreditBadge } from './CreditBadge'
 
 export interface NavigationProps {
     username?: string
@@ -127,6 +128,7 @@ export function Navigation({ username, name, portfolioData }: NavigationProps) {
                             <>
                                 {isSignedIn ? (
                                     <>
+                                        <CreditBadge />
                                         <Button asChild variant="ghost" size="sm">
                                             <Link href="/dashboard">Dashboard</Link>
                                         </Button>

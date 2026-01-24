@@ -1,4 +1,4 @@
-import { Navigation } from '@/components/Navigation'
+import { CreditBadge } from '@/components/CreditBadge'
 import { UserButton } from '@clerk/nextjs'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -17,6 +17,7 @@ export default function DashboardLayout({
                     <div className="flex items-center justify-between h-16">
 
 
+
                         <Link href="/dashboard">
                             <Image
                                 src="/assets/Folium_Logo_Full.svg"
@@ -27,7 +28,10 @@ export default function DashboardLayout({
                                 priority
                             />
                         </Link>
-                        <UserButton afterSignOutUrl="/" />
+                        <div className="flex items-center gap-4">
+                            <CreditBadge />
+                            <UserButton afterSignOutUrl="/" />
+                        </div>
                     </div>
                 </div>
             </nav>

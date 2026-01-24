@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { auth } from '@clerk/nextjs/server'
+import { auth, currentUser } from '@clerk/nextjs/server'
 import { connectDB } from '@/lib/mongodb'
 import User from '@/lib/models/User'
 
@@ -12,10 +12,35 @@ export async function GET(req: NextRequest) {
         }
 
         await connectDB()
-        const user = await User.findOne({ clerkUserId: userId })
+        let user = await User.findOne({ clerkUserId: userId })
 
         if (!user) {
-            return NextResponse.json({ error: 'User not found' }, { status: 404 })
+            // Auto-create user for "Fresh Start" or first-time login
+            const clerkUser = await currentUser()
+            const email = clerkUser?.emailAddresses[0]?.emailAddress
+            const firstName = clerkUser?.firstName || 'User'
+            const lastName = clerkUser?.lastName || ''
+
+            // Generate a base username
+            let baseUsername = (firstName + lastName).toLowerCase().replace(/[^a-z0-9]/g, '')
+            if (!baseUsername) baseUsername = 'user'
+
+            // Ensure uniqueness (simple approach for now, nanoid is better but trying to stay minimal)
+            const { nanoid } = await import('nanoid')
+            const uniqueSuffix = nanoid(5)
+            const username = `${baseUsername}${uniqueSuffix}`
+
+            user = await User.create({
+                clerkUserId: userId,
+                username: username,
+                displayName: `${firstName} ${lastName}`.trim() || 'New User',
+                email: email,
+                imageUrl: clerkUser?.imageUrl,
+                credits: 10, // Default credits
+                isLifetime: false,
+                selectedTemplate: 'professional',
+                socialLinks: [],
+            })
         }
 
         return NextResponse.json({
@@ -24,11 +49,13 @@ export async function GET(req: NextRequest) {
             email: user.email,
             tagline: user.tagline,
             bio: user.bio,
-            avatarUrl: user.avatarUrl,
+            avatarUrl: user.avatarUrl || user.imageUrl,
             location: user.location,
             resumeUrl: user.resumeUrl,
             selectedTemplate: user.selectedTemplate,
             socialLinks: user.socialLinks,
+            credits: user.credits, // Return credits so frontend can update
+            isLifetime: user.isLifetime,
         })
     } catch (error) {
         console.error('Error fetching profile:', error)
@@ -47,6 +74,7 @@ export async function POST(req: NextRequest) {
         const data = await req.json()
 
         await connectDB()
+
         const user = await User.findOneAndUpdate(
             { clerkUserId: userId },
             {

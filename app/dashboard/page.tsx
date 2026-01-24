@@ -13,6 +13,9 @@ import { ScoreBadge } from '@/components/ScoreBadge'
 import { getUserPortfolio, getUserByClerkId } from '@/lib/portfolio-data'
 import { DeletePortfolio } from '@/components/DeletePortfolio'
 import { DashboardCards } from '@/components/DashboardCards'
+import { connectDB } from '@/lib/mongodb'
+import User from '@/lib/models/User'
+import { DashboardOnboarding } from '@/components/DashboardOnboarding'
 
 export const dynamic = 'force-dynamic'
 
@@ -42,7 +45,12 @@ export default async function DashboardPage() {
 
     // Check if portfolio exists
     const portfolioData = await getUserPortfolio(username)
-    const hasProfile = !!portfolioData?.profile
+    // Stricter check: Must have a resume uploaded or manual entries to be considered "having a profile"
+    const hasProfile = !!(portfolioData?.profile?.resumeUrl || (portfolioData?.projects?.length || 0) > 0 || portfolioData?.profile?.bio)
+
+    // Fetch MongoDB User for Onboarding Status
+    await connectDB()
+    const mongoUser = await User.findOne({ clerkUserId: user?.id }).select('hasSeenOnboarding')
 
     const headersList = headers()
     const host = headersList.get('host') || 'localhost:3000'
@@ -51,6 +59,10 @@ export default async function DashboardPage() {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-violet-50 to-purple-50 dark:from-gray-900 dark:to-gray-800">
+            {/* Onboarding Modal */}
+            {(!mongoUser || !mongoUser.hasSeenOnboarding) && (
+                <DashboardOnboarding userName={user?.firstName || 'User'} />
+            )}
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-20">
                 <div className="max-w-4xl mx-auto">
                     {/* Header */}

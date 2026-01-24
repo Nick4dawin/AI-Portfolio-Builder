@@ -4,6 +4,9 @@ import { analyzeForATS, parseResumeWithAI } from '@/lib/ai/gemini'
 import { extractText } from 'unpdf'
 import mammoth from 'mammoth'
 import { getUserPortfolio } from '@/lib/portfolio-data'
+import User from '@/lib/models/User'
+import { connectDB } from '@/lib/mongodb'
+import { checkAndDeductCredits } from '@/lib/credits'
 
 export async function POST(req: NextRequest) {
     try {
@@ -67,6 +70,12 @@ export async function POST(req: NextRequest) {
 
         if (!text || text.trim().length < 50) {
             return NextResponse.json({ error: 'Not enough text content to analyze' }, { status: 400 })
+        }
+
+        // Check and deduct credits using centralized utility
+        const creditResult = await checkAndDeductCredits(userId, 'ATS_ANALYSIS')
+        if (!creditResult.success) {
+            return NextResponse.json({ error: creditResult.error }, { status: 403 })
         }
 
         // Perform AI Analysis

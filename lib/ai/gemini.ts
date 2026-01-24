@@ -160,3 +160,34 @@ export async function analyzeForATS(text: string) {
     throw new Error('Failed to parse ATS analysis')
   }
 }
+
+/**
+ * Generate a concise tagline from a longer bio
+ */
+export async function generateTagline(bio: string) {
+  if (!bio || bio.length < 50) return bio
+
+  const prompt = `
+    Create a short, punchy professional tagline (maximum 120 characters) from this bio.
+    The tagline should capture the essence of the person's expertise and value proposition.
+    
+    Bio:
+    ${bio}
+    
+    Return ONLY the tagline text, nothing else. No quotes, no explanations.
+  `
+
+  try {
+    const result = await withRetry(async () => {
+      const aiResult = await model.generateContent(prompt)
+      const response = await aiResult.response
+      return response.text()
+    }, 2, 1000)
+
+    return result.trim().replace(/^["']|["']$/g, '') // Remove quotes if present
+  } catch (error) {
+    console.error('Error generating tagline:', error)
+    // Fallback to simple truncation
+    return bio.substring(0, 100) + (bio.length > 100 ? '...' : '')
+  }
+}

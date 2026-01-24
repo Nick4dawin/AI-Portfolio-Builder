@@ -383,26 +383,30 @@ export function ResumeUpload({ onStateChange }: ResumeUploadProps = {}) {
                 {file && (
                     <div className="absolute inset-0 bg-background/95 backdrop-blur-sm flex flex-col items-center justify-center p-6 rounded-xl">
                         <FileText className="h-12 w-12 text-primary mb-4" />
-                        <p className="font-medium mb-4 max-w-full px-4 text-center truncate">{file.name}</p>
-                        <div className="flex gap-2">
-                            <Button onClick={handleUpload} disabled={isUploading}>
-                                {isUploading ? (
-                                    <>
-                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                        Analyzing...
-                                    </>
-                                ) : (
-                                    'Parse with AI'
-                                )}
-                            </Button>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => setFile(null)}
-                                disabled={isUploading}
-                            >
-                                <XIcon />
-                            </Button>
+                        <div className="text-center space-y-3">
+                            <p className="text-xs text-muted-foreground">
+                                Uses 5 credits for AI parsing
+                            </p>
+                            <div className="flex gap-2">
+                                <Button onClick={handleUpload} disabled={isUploading}>
+                                    {isUploading ? (
+                                        <>
+                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                            Analyzing...
+                                        </>
+                                    ) : (
+                                        'Parse with AI'
+                                    )}
+                                </Button>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => setFile(null)}
+                                    disabled={isUploading}
+                                >
+                                    <XIcon />
+                                </Button>
+                            </div>
                         </div>
                     </div>
                 )}

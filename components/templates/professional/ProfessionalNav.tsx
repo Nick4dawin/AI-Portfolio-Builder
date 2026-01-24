@@ -17,9 +17,11 @@ interface ProfessionalNavProps {
     username: string
     sections?: string[]
     portfolioScore?: PortfolioScore
+    isOwner?: boolean
+    portfolioData?: any
 }
 
-export function ProfessionalNav({ username, sections = ['About', 'Projects', 'Experience', 'Education', 'Skills', 'Blog'], portfolioScore }: ProfessionalNavProps) {
+export function ProfessionalNav({ username, sections = ['About', 'Projects', 'Experience', 'Education', 'Skills', 'Blog'], portfolioScore, isOwner, portfolioData }: ProfessionalNavProps) {
     const [isScrolled, setIsScrolled] = useState(false)
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
@@ -59,7 +61,7 @@ export function ProfessionalNav({ username, sections = ['About', 'Projects', 'Ex
                         </button>
 
                         {/* Score Badge */}
-                        {portfolioScore && (
+                        {portfolioScore && isOwner && (
                             <ScoreBadgeWithTooltip
                                 score={portfolioScore.overall}
                                 categories={portfolioScore.categories}
@@ -83,6 +85,14 @@ export function ProfessionalNav({ username, sections = ['About', 'Projects', 'Ex
                                 <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-yellow-400 group-hover:w-full transition-all duration-300" />
                             </button>
                         ))}
+                        {isOwner && (
+                            <a
+                                href="/dashboard"
+                                className="text-slate-700 hover:text-yellow-600 transition-colors font-medium flex items-center gap-1"
+                            >
+                                ← Dashboard
+                            </a>
+                        )}
                     </div>
 
                     {/* Mobile Menu Button */}

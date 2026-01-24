@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth, currentUser } from '@clerk/nextjs/server'
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import { getUserByClerkId, getUserPortfolio } from '@/lib/portfolio-data'
+import { checkAndDeductCredits } from '@/lib/credits'
 
 if (!process.env.GOOGLE_GEMINI_API_KEY) {
     throw new Error('Missing GOOGLE_GEMINI_API_KEY environment variable')
@@ -17,10 +18,18 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
+        // Check and deduct credits before processing
+        const creditResult = await checkAndDeductCredits(userId, 'AI_CHAT')
+        if (!creditResult.success) {
+            return NextResponse.json({ error: creditResult.error }, { status: 403 })
+        }
+
         const { messages } = await req.json()
 
         // 1. Fetch User Context
         let userContext = "User has no portfolio data yet."
+        let hasMissingSocialLinks = false
+
         try {
             const user = await currentUser()
             let username = user?.username || user?.firstName?.toLowerCase() || 'user'
@@ -32,6 +41,8 @@ export async function POST(req: NextRequest) {
 
             const portfolio = await getUserPortfolio(username)
             if (portfolio) {
+                hasMissingSocialLinks = !portfolio.profile?.socialLinks || portfolio.profile.socialLinks.length === 0
+
                 userContext = `
                 CURRENT PORTFOLIO STATE:
                 - Name: ${portfolio.profile?.fullName}
@@ -40,11 +51,13 @@ export async function POST(req: NextRequest) {
                 - Education: ${portfolio.education?.length || 0} entries
                 - Skills: ${portfolio.skills?.length || 0} listed
                 - Projects: ${portfolio.projects?.length || 0} listed
+                - Social Links: ${portfolio.profile?.socialLinks?.length || 0} added
                 
                 MISSING DATA TO ASK FOR:
                 ${!portfolio.profile?.bio ? '- Professional Summary/Bio' : ''}
                 ${(portfolio.experience?.length || 0) === 0 ? '- Work Experience' : ''}
                 ${(portfolio.skills?.length || 0) === 0 ? '- Key Skills' : ''}
+                ${hasMissingSocialLinks ? '- Professional Social Links (LinkedIn, GitHub, etc.)' : ''}
                 `
             }
         } catch (e) {
@@ -52,6 +65,7 @@ export async function POST(req: NextRequest) {
         }
 
         // 2. Construct System Prompt
+
         const systemInstruction = `You are an expert Career Coach and Resume Builder AI.
         Your goal is to help the user build a high-scoring, professional resume and portfolio.
         
@@ -60,11 +74,12 @@ export async function POST(req: NextRequest) {
 
         BEHAVIOR GUIDELINES:
         1. **Immediate Value**: Do NOT start with generic greetings like "Hello! How can I help?". Jump straight into the context.
-        2. **Proactive Interviewing**: If the user's profile is empty or missing sections (see CONTEXT), ask ONE specific question to gather that info.
+        2. **Priority: Social Links**: ${hasMissingSocialLinks ? 'CRITICAL - The user has NO social links. Your FIRST message MUST ask them to provide their LinkedIn, GitHub, and other professional profile URLs. Say: "I noticed you haven\'t added your professional links yet. Could you share your LinkedIn, GitHub, or portfolio URLs? This will significantly strengthen your portfolio."' : ''}
+        3. **Proactive Interviewing**: If the user's profile is empty or missing sections (see CONTEXT), ask ONE specific question to gather that info.
            - Example: "I noticed you haven't listed any work experience yet. What was your most recent role, and what were your key achievements there?"
-        3. **Improvement**: If they provide short answers, ask follow-ups for impact/metrics.
-        4. **Concise**: Keep responses short and conversational.
-        5. **Structure**: If the user provides a big block of text, extract the key info and confirm.
+        4. **Improvement**: If they provide short answers, ask follow-ups for impact/metrics.
+        5. **Concise**: Keep responses short and conversational.
+        6. **Structure**: If the user provides a big block of text, extract the key info and confirm.
 
         You are NOT just a chatbot. You are their proactive partner in building a career profile.`
 

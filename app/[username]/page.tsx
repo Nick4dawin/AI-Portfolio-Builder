@@ -4,6 +4,7 @@ import dynamicImport from 'next/dynamic'
 import { notFound } from 'next/navigation'
 import { calculatePortfolioScore } from '@/lib/portfolio-score'
 import { auth } from '@clerk/nextjs/server'
+import { generateTagline } from '@/lib/ai/gemini'
 
 // Force dynamic rendering to always get fresh data
 export const dynamic = 'force-dynamic'
@@ -51,10 +52,21 @@ export default async function UserPortfolio({ params }: Props) {
     // Calculate portfolio score
     const portfolioScore = calculatePortfolioScore(portfolioData)
 
+    // Generate tagline from bio if not already set
+    let tagline = profile.tagline || ''
+    if (!tagline && profile.bio) {
+        try {
+            tagline = await generateTagline(profile.bio)
+        } catch (error) {
+            console.error('Error generating tagline:', error)
+            tagline = profile.bio.substring(0, 100) + (profile.bio.length > 100 ? '...' : '')
+        }
+    }
+
     // Prepare props for each section
     const initialHeroProps = {
         name: profile.fullName || profile.user?.displayName || user?.displayName || username,
-        tagline: profile.tagline || profile.bio?.substring(0, 100) || '',
+        tagline,
         bio: profile.bio || '',
         avatar: profile.avatar?.asset?.url ? {
             url: profile.avatar.asset.url,
@@ -183,7 +195,7 @@ export default async function UserPortfolio({ params }: Props) {
 
     const heroProps = {
         name: profile.fullName || profile.user?.displayName || user?.displayName || username,
-        tagline: profile.tagline || profile.bio?.substring(0, 100) || '',
+        tagline,
         bio: profile.bio || '',
         avatar: profile.avatar?.asset?.url ? {
             url: profile.avatar.asset.url,

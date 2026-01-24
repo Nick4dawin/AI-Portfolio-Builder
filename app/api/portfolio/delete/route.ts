@@ -1,11 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
-import { adminClient } from '@/lib/sanity-admin'
+import { connectDB } from '@/lib/mongodb'
+import User from '@/lib/models/User'
+import Project from '@/lib/models/Project'
+import Experience from '@/lib/models/Experience'
+import Education from '@/lib/models/Education'
+import Skill from '@/lib/models/Skill'
+import Post from '@/lib/models/Post'
+import mongoose from 'mongoose'
 
 /**
  * Delete Portfolio API
  * 
- * Deletes all portfolio data for the authenticated user
+ * Deletes all portfolio data for the authenticated user from MongoDB
  */
 export async function DELETE(req: NextRequest) {
     console.log('🗑️ DELETE /api/portfolio/delete called')
@@ -18,110 +25,94 @@ export async function DELETE(req: NextRequest) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        // Find user's Sanity user document first
-        const sanityUser = await adminClient.fetch(
-            `*[_type == "portfolioUser" && clerkUserId == $userId][0]`,
-            { userId }
-        )
+        await connectDB()
 
-        console.log('Sanity user found:', !!sanityUser)
+        // Find user
+        const user = await User.findOne({ clerkUserId: userId })
+        console.log('MongoDB user found:', !!user)
 
-        // Find user's profile - try both clerkUserId and user reference
-        let profile = await adminClient.fetch(
-            `*[_type == "profile" && clerkUserId == $userId][0]`,
-            { userId }
-        )
+        if (!user) {
+            console.log('User not found in MongoDB')
+            return NextResponse.json({ error: 'User not found' }, { status: 404 })
+        }
 
-        // If not found by clerkUserId, try by user reference
-        if (!profile && sanityUser) {
-            console.log('Profile not found by clerkUserId, trying by user reference')
-            profile = await adminClient.fetch(
-                `*[_type == "profile" && user._ref == $userRef][0]`,
-                { userRef: sanityUser._id }
+        // Use MongoDB transaction for atomicity
+        const session = await mongoose.startSession()
+        session.startTransaction()
+
+        try {
+            // Count documents before deletion
+            const projectCount = await Project.countDocuments({ clerkUserId: userId }).session(session)
+            const experienceCount = await Experience.countDocuments({ clerkUserId: userId }).session(session)
+            const educationCount = await Education.countDocuments({ clerkUserId: userId }).session(session)
+            const skillCount = await Skill.countDocuments({ clerkUserId: userId }).session(session)
+            const postCount = await Post.countDocuments({ clerkUserId: userId }).session(session)
+
+            console.log('Documents to delete:')
+            console.log('  Projects:', projectCount)
+            console.log('  Experience:', experienceCount)
+            console.log('  Education:', educationCount)
+            console.log('  Skills:', skillCount)
+            console.log('  Posts:', postCount)
+
+            // Delete all portfolio data from separate collections
+            const [projectsResult, experienceResult, educationResult, skillsResult, postsResult] = await Promise.all([
+                Project.deleteMany({ clerkUserId: userId }).session(session),
+                Experience.deleteMany({ clerkUserId: userId }).session(session),
+                Education.deleteMany({ clerkUserId: userId }).session(session),
+                Skill.deleteMany({ clerkUserId: userId }).session(session),
+                Post.deleteMany({ clerkUserId: userId }).session(session),
+            ])
+
+            console.log('Documents deleted:')
+            console.log('  Projects:', projectsResult.deletedCount)
+            console.log('  Experience:', experienceResult.deletedCount)
+            console.log('  Education:', educationResult.deletedCount)
+            console.log('  Skills:', skillsResult.deletedCount)
+            console.log('  Posts:', postsResult.deletedCount)
+
+            // Reset user profile data completely
+            const updateResult = await User.findOneAndUpdate(
+                { clerkUserId: userId },
+                {
+                    $set: {
+                        tagline: '',
+                        bio: '',
+                        location: '',
+                        avatarUrl: '',
+                        resumeUrl: '',
+                        socialLinks: [],
+                        selectedTemplate: 'professional'
+                    }
+                },
+                { new: true, session }
             )
+            console.log('User profile reset:', !!updateResult)
+
+            // Commit the transaction
+            await session.commitTransaction()
+            console.log('Transaction committed successfully')
+
+            return NextResponse.json({
+                success: true,
+                message: 'Portfolio deleted successfully',
+                deleted: {
+                    projects: projectsResult.deletedCount,
+                    experience: experienceResult.deletedCount,
+                    education: educationResult.deletedCount,
+                    skills: skillsResult.deletedCount,
+                    posts: postsResult.deletedCount,
+                    profileReset: true
+                }
+            })
+        } catch (error) {
+            // Abort transaction on error
+            await session.abortTransaction()
+            console.error('Transaction error:', error)
+            throw error
+        } finally {
+            session.endSession()
         }
-
-        console.log('Profile found:', !!profile)
-
-        if (!profile) {
-            console.log('Profile not found after all attempts')
-            return NextResponse.json({ error: 'Profile not found' }, { status: 404 })
-        }
-
-        // Get user reference
-        const userRef = profile.user?._ref || sanityUser?._id
-
-        // Delete all related documents in a transaction
-        const transaction = adminClient.transaction()
-
-        // Delete profile
-        transaction.delete(profile._id)
-
-        // Helper function to get documents by both clerkUserId and user reference
-        const getDocuments = async (type: string) => {
-            // Try by clerkUserId first
-            let docs = await adminClient.fetch(
-                `*[_type == $type && clerkUserId == $userId]._id`,
-                { type, userId }
-            )
-
-            // If nothing found and we have userRef, try by user reference
-            if (docs.length === 0 && userRef) {
-                docs = await adminClient.fetch(
-                    `*[_type == $type && user._ref == $userRef]._id`,
-                    { type, userRef }
-                )
-            }
-
-            return docs
-        }
-
-        // Delete all projects
-        const projects = await getDocuments('project')
-        console.log('Projects to delete:', projects.length)
-        projects.forEach((id: string) => transaction.delete(id))
-
-        // Delete all experience
-        const experience = await getDocuments('experience')
-        console.log('Experience to delete:', experience.length)
-        experience.forEach((id: string) => transaction.delete(id))
-
-        // Delete all education
-        const education = await getDocuments('education')
-        console.log('Education to delete:', education.length)
-        education.forEach((id: string) => transaction.delete(id))
-
-        // Delete all skills
-        const skills = await getDocuments('skill')
-        console.log('Skills to delete:', skills.length)
-        skills.forEach((id: string) => transaction.delete(id))
-
-        // Delete all blog posts
-        const posts = await getDocuments('post')
-        console.log('Posts to delete:', posts.length)
-        posts.forEach((id: string) => transaction.delete(id))
-
-        // Note: We do NOT delete the portfolioUser document
-        // That represents the Clerk user account and should persist
-        // Only portfolio content is deleted
-
-        // Commit the transaction
-        console.log('Committing transaction...')
-        await transaction.commit()
-        console.log('Transaction committed successfully')
-
-        return NextResponse.json({
-            success: true,
-            message: 'Portfolio deleted successfully',
-            deleted: {
-                profile: 1,
-                projects: projects.length,
-                experience: experience.length,
-                education: education.length,
-                skills: skills.length,
-                posts: posts.length
-            }
-        })
     } catch (error) {
         console.error('Delete portfolio error:', error)
         return NextResponse.json({ error: 'Failed to delete portfolio' }, { status: 500 })

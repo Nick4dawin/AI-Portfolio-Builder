@@ -22,6 +22,7 @@ const inter = Inter({
     subsets: ['latin'],
     display: 'swap',
     variable: '--font-geist-sans',
+    adjustFontFallback: false,
 })
 
 export const metadata: Metadata = {

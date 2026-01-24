@@ -16,9 +16,11 @@ interface CreativeNavProps {
     username: string
     sections?: string[]
     portfolioScore?: PortfolioScore
+    isOwner?: boolean
+    portfolioData?: any
 }
 
-export function CreativeNav({ username, sections = ['About', 'Projects', 'Experience', 'Education', 'Skills', 'Blog'], portfolioScore }: CreativeNavProps) {
+export function CreativeNav({ username, sections = ['About', 'Projects', 'Experience', 'Education', 'Skills', 'Blog'], portfolioScore, isOwner, portfolioData }: CreativeNavProps) {
     const [isScrolled, setIsScrolled] = useState(false)
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
@@ -59,7 +61,7 @@ export function CreativeNav({ username, sections = ['About', 'Projects', 'Experi
                         </button>
 
                         {/* Score Badge */}
-                        {portfolioScore && (
+                        {portfolioScore && isOwner && (
                             <ScoreBadgeWithTooltip
                                 score={portfolioScore.overall}
                                 categories={portfolioScore.categories}
@@ -81,6 +83,14 @@ export function CreativeNav({ username, sections = ['About', 'Projects', 'Experi
                                 <span className="absolute inset-0 border-2 border-transparent group-hover:border-pink-500/50 rounded-lg transition-all" />
                             </button>
                         ))}
+                        {isOwner && (
+                            <a
+                                href="/dashboard"
+                                className="px-4 py-2 text-cyan-300 font-bold hover:text-pink-400 transition-colors flex items-center gap-1"
+                            >
+                                ← Dashboard
+                            </a>
+                        )}
                     </div>
 
                     {/* Mobile Menu Button */}
