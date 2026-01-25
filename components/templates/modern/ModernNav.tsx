@@ -12,6 +12,17 @@ import { FoliumLogo } from '@/components/FoliumLogo'
 import { useSimpleTheme } from './useSimpleTheme'
 import { ScoreBadgeWithTooltip } from '@/components/ScoreBadge'
 
+interface ModernNavProps {
+    username?: string
+    sections?: string[]
+    portfolioScore?: {
+        overall: number
+        categories: any
+    }
+    isOwner?: boolean
+    portfolioData?: any
+}
+
 export function ModernNav({ username, sections, portfolioScore, isOwner, portfolioData }: ModernNavProps) {
     const [isScrolled, setIsScrolled] = useState(false)
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
@@ -32,9 +43,10 @@ export function ModernNav({ username, sections, portfolioScore, isOwner, portfol
 
     useEffect(() => {
         const handleScroll = () => {
-            setIsScrolled(window.scrollY > 20) || isMobileMenuOpen
+            setIsScrolled(window.scrollY > 20 || isMobileMenuOpen)
         }
         window.addEventListener('scroll', handleScroll)
+        handleScroll()
         return () => window.removeEventListener('scroll', handleScroll)
     }, [isMobileMenuOpen])
 

@@ -3,6 +3,9 @@ import { NextResponse } from 'next/server'
 import { connectDB } from '@/lib/mongodb'
 import User from '@/lib/models/User'
 
+
+export const dynamic = 'force-dynamic'
+
 /**
  * GET /api/template/current
  * Fetch the user's currently selected template

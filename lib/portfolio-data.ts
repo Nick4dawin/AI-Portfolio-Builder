@@ -58,7 +58,7 @@ export async function getUserPortfolio(username: string) {
             slug: { current: p.slug },
             shortDescription: p.shortDescription,
             description: p.fullDescription,
-            featuredImage: p.featuredImageUrl ? { asset: { url: p.featuredImageUrl } } : undefined,
+            featuredImage: p.featuredImage?.url ? { asset: { url: p.featuredImage.url } } : undefined,
             technologies: p.technologies,
             liveUrl: p.liveUrl,
             githubUrl: p.githubUrl,

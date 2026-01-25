@@ -10,9 +10,9 @@ export async function GET() {
         await connectDB()
         const projects = await Project.find({
             $or: [
-                { featuredImageUrl: { $exists: false } },
-                { featuredImageUrl: '' },
-                { featuredImageUrl: null }
+                { 'featuredImage.url': { $exists: false } },
+                { 'featuredImage.url': '' },
+                { 'featuredImage.url': null }
             ]
         }).limit(1)
 
@@ -43,7 +43,10 @@ export async function GET() {
                 const base64Svg = Buffer.from(svg).toString('base64')
                 const dataUri = `data:image/svg+xml;base64,${base64Svg}`
 
-                project.featuredImageUrl = dataUri
+                project.featuredImage = {
+                    url: dataUri,
+                    alt: `${project.title} Illustration`
+                }
                 await project.save()
 
                 updates.push({

@@ -24,7 +24,10 @@ export async function PUT(
             title: data.title,
             shortDescription: data.shortDescription,
             fullDescription: data.fullDescription,
-            featuredImageUrl: data.featuredImageUrl,
+            featuredImage: data.featuredImageUrl ? {
+                url: data.featuredImageUrl,
+                alt: data.title
+            } : undefined,
             technologies: data.technologies || [],
             liveUrl: data.liveUrl,
             githubUrl: data.githubUrl,

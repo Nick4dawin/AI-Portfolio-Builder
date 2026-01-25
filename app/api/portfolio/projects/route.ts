@@ -62,7 +62,10 @@ export async function POST(req: NextRequest) {
             slug,
             shortDescription: data.shortDescription,
             fullDescription: data.fullDescription,
-            featuredImageUrl,
+            featuredImage: {
+                url: featuredImageUrl,
+                alt: data.title
+            },
             technologies: data.technologies || [],
             liveUrl: data.liveUrl,
             githubUrl: data.githubUrl,

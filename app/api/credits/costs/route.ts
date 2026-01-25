@@ -4,6 +4,9 @@ import { getAllCreditCosts } from '@/lib/credits'
 import { connectDB } from '@/lib/mongodb'
 import User from '@/lib/models/User'
 
+
+export const dynamic = 'force-dynamic'
+
 /**
  * Get credit costs and user's current balance
  */
