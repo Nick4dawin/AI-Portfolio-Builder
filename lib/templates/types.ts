@@ -44,6 +44,7 @@ export interface ProjectProps {
     featured?: boolean
     category?: string
     index: number
+    imageGenerationStatus?: 'idle' | 'generating' | 'completed' | 'failed' | 'pending'
 }
 
 export interface ProjectsProps {
@@ -144,7 +145,7 @@ export interface TemplateMetadata {
     name: string
     description: string
     thumbnail: string
-    category: 'professional' | 'modern' | 'creative'
+    category: 'creative' | 'minimal' | 'neon' | 'professional' | 'modern'
     preview: string
     colors: {
         primary: string

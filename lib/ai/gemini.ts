@@ -168,7 +168,7 @@ export async function generateTagline(bio: string) {
   if (!bio || bio.length < 50) return bio
 
   const prompt = `
-    Create a short, punchy professional tagline (maximum 120 characters) from this bio.
+    Create a short, punchy professional tagline (maximum 200 characters) from this bio.
     The tagline should capture the essence of the person's expertise and value proposition.
     
     Bio:
@@ -187,7 +187,46 @@ export async function generateTagline(bio: string) {
     return result.trim().replace(/^["']|["']$/g, '') // Remove quotes if present
   } catch (error) {
     console.error('Error generating tagline:', error)
-    // Fallback to simple truncation
-    return bio.substring(0, 100) + (bio.length > 100 ? '...' : '')
+    return '' // Return empty string so user can input manually
+  }
+}
+
+/**
+ * Generate a system design architecture SVG
+ */
+export async function generateSystemDesignSVG(techStack: string[], description: string) {
+  const prompt = `
+    Create a clean, professional, and minimalist System Architecture Diagram in SVG format.
+    
+    Project Context:
+    - Technologies: ${techStack.join(', ')}
+    - Description: ${description}
+    
+    Requirements:
+    - Use a modern, light-themed color palette (blues, greys, white).
+    - Include standard architectural components (Client, Server, Database, External APIs, Microservices) as appropriate for the tech stack.
+    - Use rectangles for services, cylinders for databases, and arrows for data flow.
+    - Label components clearly.
+    - The SVG should be responsive (viewBox="0 0 800 600").
+    - Return ONLY the raw SVG code. No markdown code blocks, no explanations.
+    - Ensure valid XML/SVG syntax.
+  `
+
+  try {
+    const result = await withRetry(async () => {
+      const aiResult = await model.generateContent(prompt)
+      const response = await aiResult.response
+      return response.text()
+    }, 2, 2000)
+
+    // Clean up response - remove potential markdown
+    let svg = result.trim()
+    if (svg.startsWith('```svg')) svg = svg.replace(/^```svg/, '').replace(/```$/, '')
+    if (svg.startsWith('```xml')) svg = svg.replace(/^```xml/, '').replace(/```$/, '')
+
+    return svg.trim()
+  } catch (error) {
+    console.error('Error generating system design SVG:', error)
+    return null
   }
 }

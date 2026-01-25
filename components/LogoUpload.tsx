@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button'
 import Image from 'next/image'
 import { toast } from 'sonner'
 
+import { compressImage } from '@/lib/image-compression'
+
 interface LogoUploadProps {
     initialUrl?: string
     onUpload: (url: string) => void
@@ -34,10 +36,23 @@ export function LogoUpload({ initialUrl, onUpload, label = 'Upload Logo' }: Logo
 
         // Upload immediately
         setIsUploading(true)
-        const formData = new FormData()
-        formData.append('file', file)
 
         try {
+            // Compress if needed
+            let fileToUpload = file
+            try {
+                if (file.size > 5 * 1024 * 1024) {
+                    toast.info('Compressing large logo...')
+                    fileToUpload = await compressImage(file)
+                }
+            } catch (err) {
+                console.error('Compression error:', err)
+                toast.error('Failed to compress logo. Trying original.')
+            }
+
+            const formData = new FormData()
+            formData.append('file', fileToUpload)
+
             const response = await fetch('/api/portfolio/upload-logo', {
                 method: 'POST',
                 body: formData
@@ -48,7 +63,12 @@ export function LogoUpload({ initialUrl, onUpload, label = 'Upload Logo' }: Logo
                 onUpload(data.url)
                 toast.success('Logo uploaded successfully')
             } else {
-                toast.error('Failed to upload logo')
+                const errorText = await response.text()
+                if (response.status === 413) {
+                    toast.error('Logo is too large even after compression.')
+                } else {
+                    toast.error('Failed to upload logo')
+                }
                 setPreview(initialUrl || null) // Revert on failure
             }
         } catch (error) {

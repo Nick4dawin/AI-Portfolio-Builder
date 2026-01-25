@@ -194,7 +194,7 @@ export default async function TemplatePreview({ params }: Props) {
         posts: mockPosts
     }
 
-    return (
+    const content = (
         <main className="min-h-screen relative">
             {/* Preview Banner */}
             <div className="fixed bottom-4 right-4 z-50 flex gap-2">
@@ -217,4 +217,15 @@ export default async function TemplatePreview({ params }: Props) {
             <components.Blog {...blogProps} />
         </main>
     )
+
+    if (templateId === 'professional') {
+        const { ProfessionalThemeProvider } = await import('@/components/templates/professional/ThemeProvider')
+        return (
+            <ProfessionalThemeProvider>
+                {content}
+            </ProfessionalThemeProvider>
+        )
+    }
+
+    return content
 }

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { PhotoUpload } from './PhotoUpload'
+import { ProjectLinkPrompt } from './ProjectLinkPrompt'
 import Link from 'next/link'
 
 export interface ResumeUploadProps {
@@ -17,6 +18,8 @@ export function ResumeUpload({ onStateChange }: ResumeUploadProps = {}) {
     const [file, setFile] = useState<File | null>(null)
     const [isUploading, setIsUploading] = useState(false)
     const [parsedData, setParsedData] = useState<any>(null)
+    const [pendingData, setPendingData] = useState<any>(null)
+    const [showLinkPrompt, setShowLinkPrompt] = useState(false)
     const [isSaved, setIsSaved] = useState(false)
     const [isSaving, setIsSaving] = useState(false)
     const [error, setError] = useState<string | null>(null)
@@ -58,6 +61,22 @@ export function ResumeUpload({ onStateChange }: ResumeUploadProps = {}) {
         }
     }
 
+    // Check if we need to show the link prompt
+    const checkProjectLinks = (data: any) => {
+        if (!data.projects || data.projects.length === 0) {
+            setParsedData(data)
+            return
+        }
+
+        const needsLinks = data.projects.some((p: any) => !p.githubUrl && !p.liveUrl)
+        if (needsLinks) {
+            setPendingData(data)
+            setShowLinkPrompt(true)
+        } else {
+            setParsedData(data)
+        }
+    }
+
     const handleUpload = async () => {
         if (!file) return
 
@@ -78,12 +97,31 @@ export function ResumeUpload({ onStateChange }: ResumeUploadProps = {}) {
             }
 
             const data = await response.json()
-            setParsedData(data)
+            checkProjectLinks(data)
         } catch (err) {
             console.error(err)
             setError('Failed to process resume. Please try again.')
         } finally {
             setIsUploading(false)
+        }
+    }
+
+    const handleLinkPromptSave = (updatedProjects: any[]) => {
+        if (pendingData) {
+            setParsedData({
+                ...pendingData,
+                projects: updatedProjects
+            })
+            setPendingData(null)
+            setShowLinkPrompt(false)
+        }
+    }
+
+    const handleLinkPromptSkip = () => {
+        if (pendingData) {
+            setParsedData(pendingData)
+            setPendingData(null)
+            setShowLinkPrompt(false)
         }
     }
 
@@ -102,6 +140,18 @@ export function ResumeUpload({ onStateChange }: ResumeUploadProps = {}) {
 
             if (!response.ok) {
                 throw new Error('Failed to save data')
+            }
+
+            const data = await response.json()
+
+            // Trigger background image generation if we have new projects
+            if (data.projectIds && data.projectIds.length > 0) {
+                // Fire and forget - don't await this so user can proceed
+                fetch('/api/portfolio/projects/generate-images', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ projectIds: data.projectIds })
+                }).catch(err => console.error('Failed to trigger background generation', err))
             }
 
             // Refresh to show new data
@@ -232,18 +282,18 @@ export function ResumeUpload({ onStateChange }: ResumeUploadProps = {}) {
                         </div>
 
                         {/* Breakdown */}
-                        <div className="grid grid-cols-3 gap-2 mb-4 text-center">
-                            <div className="p-2 bg-muted rounded-lg">
-                                <div className="text-xs text-muted-foreground">Completeness</div>
-                                <div className="font-semibold">{parsedData.atsBreakdown?.completeness || 0}/30</div>
+                        <div className="grid grid-cols-3 sm:grid-cols-3 gap-2 mb-4 text-center">
+                            <div className="p-2 bg-muted rounded-lg col-span-1">
+                                <div className="text-[10px] sm:text-xs text-muted-foreground truncate">Completeness</div>
+                                <div className="font-semibold text-sm sm:text-base">{parsedData.atsBreakdown?.completeness || 0}/30</div>
                             </div>
-                            <div className="p-2 bg-muted rounded-lg">
-                                <div className="text-xs text-muted-foreground">Impact</div>
-                                <div className="font-semibold">{parsedData.atsBreakdown?.impact || 0}/40</div>
+                            <div className="p-2 bg-muted rounded-lg col-span-1">
+                                <div className="text-[10px] sm:text-xs text-muted-foreground truncate">Impact</div>
+                                <div className="font-semibold text-sm sm:text-base">{parsedData.atsBreakdown?.impact || 0}/40</div>
                             </div>
-                            <div className="p-2 bg-muted rounded-lg">
-                                <div className="text-xs text-muted-foreground">Skills</div>
-                                <div className="font-semibold">{parsedData.atsBreakdown?.skills || 0}/30</div>
+                            <div className="p-2 bg-muted rounded-lg col-span-1">
+                                <div className="text-[10px] sm:text-xs text-muted-foreground truncate">Skills</div>
+                                <div className="font-semibold text-sm sm:text-base">{parsedData.atsBreakdown?.skills || 0}/30</div>
                             </div>
                         </div>
 
@@ -281,6 +331,37 @@ export function ResumeUpload({ onStateChange }: ResumeUploadProps = {}) {
                     </div>
                 </div>
 
+                {/* Tagline Editor */}
+                <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-border">
+                    <h4 className="font-medium mb-3 flex items-center gap-2">
+                        <Edit className="h-4 w-4" />
+                        Edit Tagline
+                    </h4>
+                    <p className="text-sm text-muted-foreground mb-4">
+                        A short, punchy intro for your portfolio hero section.
+                    </p>
+                    <div className="relative">
+                        <textarea
+                            value={parsedData.personalInfo?.tagline || ''}
+                            maxLength={200}
+                            className="w-full px-3 py-2 text-sm border rounded-md bg-background min-h-[80px] pr-12 resize-none"
+                            placeholder="e.g. Full Stack Developer specializing in React and Node.js"
+                            onChange={(e) => {
+                                setParsedData({
+                                    ...parsedData,
+                                    personalInfo: {
+                                        ...parsedData.personalInfo,
+                                        tagline: e.target.value
+                                    }
+                                })
+                            }}
+                        />
+                        <span className="absolute bottom-2 right-2 text-xs text-muted-foreground bg-background/80 px-1 rounded">
+                            {(parsedData.personalInfo?.tagline || '').length}/200
+                        </span>
+                    </div>
+                </div>
+
                 {/* Social Links Editor */}
                 <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-border">
                     <h4 className="font-medium mb-3 flex items-center gap-2">
@@ -292,15 +373,15 @@ export function ResumeUpload({ onStateChange }: ResumeUploadProps = {}) {
                     </p>
                     <div className="space-y-3">
                         {parsedData.personalInfo?.socialLinks?.map((link: any, idx: number) => (
-                            <div key={idx} className="flex gap-3 items-center">
-                                <div className="w-24 flex-shrink-0 text-sm font-medium capitalize">
+                            <div key={idx} className="flex flex-col sm:flex-row gap-2 sm:gap-3 sm:items-center">
+                                <div className="text-sm font-medium capitalize sm:w-24 flex-shrink-0">
                                     {link.platform}
                                 </div>
                                 <input
                                     type="text"
                                     defaultValue={link.url || ''}
                                     placeholder={`https://${link.platform}.com/...`}
-                                    className="flex-1 px-3 py-2 text-sm border rounded-md bg-background"
+                                    className="flex-1 px-3 py-2 text-sm border rounded-md bg-background w-full"
                                     onChange={(e) => {
                                         const newLinks = [...parsedData.personalInfo.socialLinks]
                                         newLinks[idx].url = e.target.value
@@ -344,6 +425,13 @@ export function ResumeUpload({ onStateChange }: ResumeUploadProps = {}) {
 
     return (
         <div className="w-full">
+            <ProjectLinkPrompt
+                isOpen={showLinkPrompt}
+                projects={pendingData?.projects || []}
+                onSave={handleLinkPromptSave}
+                onSkip={handleLinkPromptSkip}
+            />
+
             <div
                 className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-colors ${isDragOver
                     ? 'border-primary bg-primary/5'

@@ -19,23 +19,23 @@ import { ProfessionalNav } from './ProfessionalNav'
 export const professionalTemplate: Template = {
     metadata: {
         id: 'professional',
-        name: 'Professional',
-        description: 'Clean and corporate design perfect for traditional industries and formal presentations',
+        name: 'Creative',
+        description: 'Bold and experimental design perfect for portfolios that need to stand out',
         thumbnail: '/templates/professional-thumb.jpg',
-        category: 'professional',
+        category: 'creative',
         preview: '/templates/professional-preview.jpg',
         colors: {
-            primary: '#1e3a8a', // Navy
-            secondary: '#fbbf24', // Gold
-            accent: '#f59e0b', // Amber
+            primary: '#ec4899', // Pink
+            secondary: '#06b6d4', // Cyan
+            accent: '#f59e0b', // Amber (kept)
             background: '#ffffff'
         },
         features: [
-            'Corporate color scheme',
-            'Timeline-based experience',
-            'Grid-based project showcase',
-            'Categorized skills display',
-            'Formal typography'
+            'Bold color scheme',
+            'Artistic layouts',
+            'Visual storytelling',
+            'Dynamic typography',
+            'Interactive elements'
         ]
     },
     components: {

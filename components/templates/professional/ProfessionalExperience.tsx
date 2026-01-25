@@ -1,7 +1,3 @@
-/**
- * Professional Template - Experience Timeline
- */
-
 'use client'
 
 import Image from 'next/image'
@@ -9,96 +5,100 @@ import { motion } from 'framer-motion'
 import { Calendar, MapPin, Briefcase } from 'lucide-react'
 import type { ExperienceProps } from '@/lib/templates/types'
 
+// Helper to format dates to "Month Year"
+const formatDate = (dateString?: string) => {
+    if (!dateString) return ''
+    return new Date(dateString).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+}
+
 export function ProfessionalExperience({ experiences }: { experiences: ExperienceProps[] }) {
     if (experiences.length === 0) return null
 
     return (
-        <section id="experience" className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-50">
-            <div className="container mx-auto max-w-5xl">
+        <section id="experience" className="py-20 md:py-32 bg-background">
+            <div className="container mx-auto px-6">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    className="text-center mb-16"
+                    className="mb-16 md:mb-24"
                 >
-                    <h2 className="text-4xl font-serif font-bold text-slate-900 mb-4">Experience</h2>
-                    <div className="h-1 w-24 bg-gradient-to-r from-yellow-400 to-yellow-600 mx-auto" />
+                    <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-foreground mb-6">Experience</h2>
+                    <div className="h-2 w-20 bg-secondary rounded-full" />
                 </motion.div>
 
-                <div className="relative">
+                <div className="relative max-w-4xl">
                     {/* Timeline Line */}
-                    <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-yellow-400 via-yellow-500 to-yellow-600 hidden md:block" />
+                    <div className="absolute left-0 md:left-8 top-4 bottom-0 w-[2px] bg-gradient-to-b from-primary/20 via-primary/20 to-transparent" />
 
-                    <div className="space-y-12">
+                    <div className="space-y-16">
                         {experiences.map((exp, index) => (
                             <motion.div
                                 key={index}
-                                initial={{ opacity: 0, x: -30 }}
+                                initial={{ opacity: 0, x: -20 }}
                                 whileInView={{ opacity: 1, x: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: index * 0.1 }}
-                                className="relative"
+                                className="relative pl-8 md:pl-24"
                             >
                                 {/* Timeline Dot */}
-                                <div className="absolute left-8 w-4 h-4 bg-yellow-500 rounded-full border-4 border-white shadow-lg transform -translate-x-1/2 hidden md:block" />
+                                <div className="absolute left-[-5px] md:left-[27px] top-1 w-4 h-4 bg-background rounded-full border-4 border-primary z-10" />
 
-                                {/* Content Card */}
-                                <div className="md:ml-20 bg-white rounded-lg p-6 shadow-lg border border-slate-200 hover:shadow-xl transition-shadow">
-                                    <div className="flex items-start gap-4">
-                                        {/* Company Logo */}
-                                        {exp.companyLogo && (
-                                            <div className="flex-shrink-0 w-16 h-16 relative rounded-lg overflow-hidden border border-slate-200">
-                                                <Image
-                                                    src={exp.companyLogo.url}
-                                                    alt={exp.companyLogo.alt}
-                                                    fill
-                                                    className="object-cover"
-                                                />
+                                <div className="flex flex-col md:flex-row gap-6 md:gap-8 items-start">
+                                    {/* Company Logo (if available) */}
+                                    {exp.companyLogo && (
+                                        <div className="hidden md:block w-16 h-16 relative rounded-xl overflow-hidden bg-white shadow-sm border border-border flex-shrink-0">
+                                            <Image
+                                                src={exp.companyLogo.url}
+                                                alt={exp.companyLogo.alt}
+                                                fill
+                                                className="object-contain p-2"
+                                            />
+                                        </div>
+                                    )}
+
+                                    <div className="flex-1">
+                                        <div className="flex flex-col md:flex-row md:items-center justify-between mb-2">
+                                            <h3 className="text-2xl font-bold text-foreground">{exp.position}</h3>
+                                            <div className="flex items-center gap-2 text-primary font-medium mt-1 md:mt-0 bg-primary/5 px-3 py-1 rounded-full w-fit">
+                                                <Calendar className="w-4 h-4" />
+                                                <span className="text-sm">
+                                                    {formatDate(exp.startDate)} - {exp.current ? 'Present' : formatDate(exp.endDate)}
+                                                </span>
                                             </div>
-                                        )}
+                                        </div>
 
-                                        <div className="flex-1">
-                                            <h3 className="text-2xl font-serif font-bold text-slate-900 mb-2">
-                                                {exp.position}
-                                            </h3>
-                                            <div className="flex flex-wrap gap-4 text-sm text-slate-600 mb-3">
-                                                <div className="flex items-center gap-1">
-                                                    <Briefcase className="w-4 h-4 text-yellow-500" />
-                                                    <span className="font-semibold">{exp.company}</span>
-                                                </div>
-                                                {exp.location && (
-                                                    <div className="flex items-center gap-1">
-                                                        <MapPin className="w-4 h-4 text-yellow-500" />
-                                                        <span>{exp.location}</span>
-                                                    </div>
-                                                )}
-                                                <div className="flex items-center gap-1">
-                                                    <Calendar className="w-4 h-4 text-yellow-500" />
-                                                    <span>
-                                                        {exp.startDate} - {exp.current ? 'Present' : exp.endDate}
-                                                    </span>
-                                                </div>
+                                        <div className="text-lg text-secondary font-medium mb-4 flex flex-wrap gap-4">
+                                            <div className="flex items-center gap-2">
+                                                <Briefcase className="w-4 h-4" />
+                                                <span>{exp.company}</span>
                                             </div>
-
-                                            {exp.description && (
-                                                <p className="text-slate-700 mb-4 whitespace-pre-wrap leading-relaxed">
-                                                    {exp.description}
-                                                </p>
-                                            )}
-
-                                            {exp.technologies && exp.technologies.length > 0 && (
-                                                <div className="flex flex-wrap gap-2">
-                                                    {exp.technologies.map((tech, idx) => (
-                                                        <span
-                                                            key={idx}
-                                                            className="px-3 py-1 bg-yellow-50 text-yellow-700 text-sm rounded-full border border-yellow-200"
-                                                        >
-                                                            {tech}
-                                                        </span>
-                                                    ))}
+                                            {exp.location && (
+                                                <div className="flex items-center gap-2 text-muted-foreground">
+                                                    <MapPin className="w-4 h-4" />
+                                                    <span>{exp.location}</span>
                                                 </div>
                                             )}
                                         </div>
+
+                                        {exp.description && (
+                                            <div className="prose prose-slate dark:prose-invert max-w-none mb-6 text-muted-foreground leading-relaxed">
+                                                <p className="whitespace-pre-wrap">{exp.description}</p>
+                                            </div>
+                                        )}
+
+                                        {exp.technologies && exp.technologies.length > 0 && (
+                                            <div className="flex flex-wrap gap-2">
+                                                {exp.technologies.map((tech, idx) => (
+                                                    <span
+                                                        key={idx}
+                                                        className="px-3 py-1 bg-secondary/10 text-secondary text-xs font-semibold rounded-full hover:bg-secondary/20 transition-colors"
+                                                    >
+                                                        {tech}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </motion.div>

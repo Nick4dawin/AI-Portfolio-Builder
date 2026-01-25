@@ -7,7 +7,8 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from 'sonner'
-import { Loader2, Plus, Trash2, Edit } from 'lucide-react'
+import { LogoUpload } from '@/components/LogoUpload'
+import { Loader2, Plus, Trash2, Edit, Sparkles } from 'lucide-react'
 
 interface Project {
     _id?: string
@@ -19,6 +20,7 @@ interface Project {
     liveUrl?: string
     githubUrl?: string
     featured: boolean
+    featuredImageUrl?: string
 }
 
 export function ProjectEditor() {
@@ -172,7 +174,7 @@ export function ProjectEditor() {
                 </CardContent>
             </Card>
 
-            {/* Simple Modal for editing - in a real app, use a proper dialog component */}
+            {/* Simple Modal for editing */}
             {isModalOpen && editing && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
                     <Card className="max-w-2xl w-full max-h-[90vh] overflow-y-auto">
@@ -216,29 +218,106 @@ export function ProjectEditor() {
                                     <option value="other">Other</option>
                                 </select>
                             </div>
-                            <div>
-                                <Label>Technologies (comma-separated)</Label>
-                                <Input
-                                    value={editing.technologies.join(', ')}
-                                    onChange={(e) =>
-                                        setEditing({
-                                            ...editing,
-                                            technologies: e.target.value.split(',').map((t) => t.trim()),
-                                        })
-                                    }
-                                />
-                            </div>
-                            <div className="flex gap-4 pt-4">
-                                <Button onClick={() => handleSave(editing)} className="flex-1">
-                                    Save
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    onClick={() => { setIsModalOpen(false); setEditing(null); }}
-                                    className="flex-1"
-                                >
-                                    Cancel
-                                </Button>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <Label>Featured Image or Architecture</Label>
+                                    <div className="space-y-3 mt-2">
+                                        <LogoUpload
+                                            label="Project Image"
+                                            initialUrl={editing.featuredImageUrl}
+                                            onUpload={(url) => setEditing({ ...editing, featuredImageUrl: url })}
+                                        />
+
+                                        <div className="relative">
+                                            <div className="absolute inset-0 flex items-center">
+                                                <span className="w-full border-t" />
+                                            </div>
+                                            <div className="relative flex justify-center text-xs uppercase">
+                                                <span className="bg-background px-2 text-muted-foreground">Or Generate with AI</span>
+                                            </div>
+                                        </div>
+
+                                        <Button
+                                            variant="outline"
+                                            className="w-full gap-2 border-dashed"
+                                            onClick={async () => {
+                                                if (!editing.technologies.length && !editing.shortDescription) {
+                                                    toast.error('Please add technologies and description first')
+                                                    return
+                                                }
+
+                                                const btn = document.getElementById('generate-arch-btn') as HTMLButtonElement
+                                                if (btn) btn.disabled = true;
+                                                const originalText = btn ? btn.innerText : '';
+                                                if (btn) btn.innerText = 'Generating...'
+                                                toast.info('Designing system architecture...')
+
+                                                try {
+                                                    const res = await fetch('/api/ai/generate-architecture', {
+                                                        method: 'POST',
+                                                        headers: { 'Content-Type': 'application/json' },
+                                                        body: JSON.stringify({
+                                                            technologies: editing.technologies,
+                                                            description: editing.shortDescription + '\n' + (editing.fullDescription || '')
+                                                        })
+                                                    })
+
+                                                    if (res.ok) {
+                                                        const data = await res.json()
+                                                        if (data.svg) {
+                                                            // Convert SVG to data URI
+                                                            const base64Svg = Buffer.from(data.svg).toString('base64')
+                                                            const dataUri = `data:image/svg+xml;base64,${base64Svg}`
+                                                            setEditing(prev => prev ? ({ ...prev, featuredImageUrl: dataUri }) : null)
+                                                            toast.success('Architecture diagram generated!')
+                                                        }
+                                                    } else {
+                                                        toast.error('Failed to generate architecture')
+                                                    }
+                                                } catch (err) {
+                                                    toast.error('Error generating architecture')
+                                                } finally {
+                                                    if (btn) {
+                                                        btn.disabled = false;
+                                                        btn.innerText = originalText;
+                                                    }
+                                                }
+                                            }}
+                                            id="generate-arch-btn"
+                                            type="button"
+                                        >
+                                            <Sparkles className="w-4 h-4 text-purple-500" />
+                                            Generate System Architecture
+                                        </Button>
+                                    </div>
+                                </div>
+                                <div className="space-y-4">
+                                    <div>
+                                        <Label>Technologies (comma-separated)</Label>
+                                        <Input
+                                            value={editing.technologies.join(', ')}
+                                            onChange={(e) =>
+                                                setEditing({
+                                                    ...editing,
+                                                    technologies: e.target.value.split(',').map((t) => t.trim()),
+                                                })
+                                            }
+                                        />
+                                    </div>
+                                    <div className="flex gap-4 pt-4 mt-auto">
+                                        <Button onClick={() => handleSave(editing)} className="flex-1">
+                                            Save
+                                        </Button>
+                                        <Button
+                                            variant="outline"
+                                            onClick={() => { setIsModalOpen(false); setEditing(null); }}
+                                            className="flex-1"
+                                        >
+                                            Cancel
+                                        </Button>
+                                    </div>
+                                </div>
                             </div>
                         </CardContent>
                     </Card>

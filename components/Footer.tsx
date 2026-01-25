@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Sparkles, Github, Twitter, Linkedin } from 'lucide-react'
+import { FoliumLogo } from './FoliumLogo'
 
 export function Footer() {
     return (
@@ -7,11 +8,8 @@ export function Footer() {
             <div className="container px-4 py-12 md:py-16">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
                     <div className="md:col-span-1">
-                        <Link href="/" className="flex items-center gap-2 mb-4">
-                            <div className="bg-primary/10 p-2 rounded-lg">
-                                <Sparkles className="h-6 w-6 text-primary" />
-                            </div>
-                            <span className="font-bold text-xl">Folium</span>
+                        <Link href="/" className="flex items-center gap-2 mb-4 hover:opacity-90 transition-opacity">
+                            <FoliumLogo />
                         </Link>
                         <p className="text-muted-foreground text-sm mb-6">
                             The intelligent portfolio builder for developers and creatives. Powered by AI, built for you.

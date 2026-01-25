@@ -14,23 +14,23 @@ import { CreativeNav } from './CreativeNav'
 export const creativeTemplate: Template = {
     metadata: {
         id: 'creative',
-        name: 'Creative',
-        description: 'Bold and experimental design with neon cyberpunk aesthetic and heavy animations',
+        name: 'Neon',
+        description: 'High-contrast cyberpunk aesthetic with glowing elements and dark mode default',
         thumbnail: '/templates/creative-thumb.jpg',
-        category: 'creative',
+        category: 'neon',
         preview: '/templates/creative-preview.jpg',
         colors: {
-            primary: '#ec4899', // Pink
-            secondary: '#06b6d4', // Cyan
-            accent: '#a855f7', // Purple
-            background: '#000000' // Black
+            primary: '#00ff00', // Neon Green
+            secondary: '#ff00ff', // Neon Pink
+            accent: '#00ffff', // Cyan
+            background: '#000000'
         },
         features: [
-            'Neon cyberpunk aesthetic',
-            'Bold gradient backgrounds',
-            'Heavy animations',
-            'Experimental layouts',
-            'Glitch effects'
+            'Neon glow effects',
+            'Dark mode first',
+            'Cyberpunk typography',
+            'High contrast',
+            'Glitch animations'
         ]
     },
     components: {

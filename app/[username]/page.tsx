@@ -210,7 +210,7 @@ export default async function UserPortfolio({ params }: Props) {
         portfolioData
     }
 
-    return (
+    const content = (
         <main className="min-h-screen">
             {/* Render template components */}
             <components.Nav {...navProps} />
@@ -225,4 +225,15 @@ export default async function UserPortfolio({ params }: Props) {
             {/* Portfolio Analyzer removed for public view */}
         </main>
     )
+
+    if (templateId === 'professional') {
+        const { ProfessionalThemeProvider } = await import('@/components/templates/professional/ThemeProvider')
+        return (
+            <ProfessionalThemeProvider>
+                {content}
+            </ProfessionalThemeProvider>
+        )
+    }
+
+    return content
 }

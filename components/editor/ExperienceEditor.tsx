@@ -21,7 +21,7 @@ interface Experience {
     current: boolean
     description?: string
     technologies: string[]
-    companyLogo?: string
+    companyLogoUrl?: string
 }
 
 export function ExperienceEditor() {
@@ -104,7 +104,7 @@ export function ExperienceEditor() {
         current: false,
         description: '',
         technologies: [],
-        companyLogo: '',
+        companyLogoUrl: '',
     })
 
     const formatDate = (dateString?: string) => {
@@ -232,8 +232,8 @@ export function ExperienceEditor() {
                                 <div className="space-y-2">
                                     <LogoUpload
                                         label="Company Logo"
-                                        initialUrl={editing.companyLogo}
-                                        onUpload={(url) => setEditing({ ...editing, companyLogo: url })}
+                                        initialUrl={editing.companyLogoUrl}
+                                        onUpload={(url) => setEditing({ ...editing, companyLogoUrl: url })}
                                     />
                                 </div>
                                 <div>

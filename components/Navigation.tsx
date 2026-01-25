@@ -1,5 +1,6 @@
 'use client'
 
+import { FoliumLogo } from './FoliumLogo'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
@@ -29,11 +30,30 @@ export function Navigation({ username, name, portfolioData }: NavigationProps) {
     // Track active section when on portfolio homepage
     const isPortfolioHome = username && pathname === `/${username}`
 
+    const [scrolled, setScrolled] = useState(false)
+
+    // Handle scroll effect for navbar styling
+    useEffect(() => {
+        const handleScrollStyle = () => {
+            const isScrolled = window.scrollY > 10
+            if (isScrolled !== scrolled) {
+                setScrolled(isScrolled)
+            }
+        }
+
+        window.addEventListener('scroll', handleScrollStyle, { passive: true })
+        handleScrollStyle() // Initial check
+
+        return () => window.removeEventListener('scroll', handleScrollStyle)
+    }, [scrolled])
+
     // Detect active section based on scroll position
     useEffect(() => {
+        // ... existing active section logic ...
         if (!isPortfolioHome) return
 
         const handleScroll = () => {
+            // ... existing code ...
             const sections = ['featured', 'about', 'education', 'experience', 'projects', 'blog']
             const scrollPosition = window.scrollY + 100 // offset for navbar
 
@@ -74,23 +94,22 @@ export function Navigation({ username, name, portfolioData }: NavigationProps) {
         { name: 'Blog', href: isPortfolioHome ? '#blog' : `${basePath}/blog` },
     ]
 
+
     return (
-        <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-lg border-b">
+        <nav
+            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b ${scrolled
+                ? 'bg-background/60 backdrop-blur-xl border-border/40 shadow-sm'
+                : 'bg-transparent border-transparent'
+                }`}
+        >
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-16">
 
                     {/* Logo / Brand */}
-                    <Link href={basePath || '/'} className="flex items-center gap-2 font-bold text-xl">
-                        <Image
-                            src="/assets/Folium_Logo_Full.svg"
-                            alt="Folium Logo"
-                            width={120}
-                            height={40}
-                            className="h-10 w-auto object-contain"
-                            priority
-                        />
+                    <Link href={basePath || '/'} className="flex items-center gap-2 hover:opacity-90 transition-opacity">
+                        <FoliumLogo className="text-xl" />
                         {name || username ? (
-                            <span>{name ? `| ${name}'s Portfolio` : `| ${username}`}</span>
+                            <span className="font-bold text-xl">{name ? `| ${name}'s Portfolio` : `| ${username}`}</span>
                         ) : null}
                     </Link>
 

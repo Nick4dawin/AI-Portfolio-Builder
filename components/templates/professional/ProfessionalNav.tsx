@@ -1,17 +1,14 @@
-/**
- * Professional Template - Navigation Header
- * Clean, minimal design with yellow accents
- */
-
 'use client'
 
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
-
 import { ScoreBadgeWithTooltip } from '@/components/ScoreBadge'
 import { PortfolioScore } from '@/lib/portfolio-score'
-// ... (imports)
+import { useProfessionalTheme } from './ThemeProvider'
+import { Settings } from 'lucide-react'
+import { ThemeControls } from './ThemeControls'
+import { FoliumLogo } from '@/components/FoliumLogo'
 
 interface ProfessionalNavProps {
     username: string
@@ -24,10 +21,12 @@ interface ProfessionalNavProps {
 export function ProfessionalNav({ username, sections = ['About', 'Projects', 'Experience', 'Education', 'Skills', 'Blog'], portfolioScore, isOwner, portfolioData }: ProfessionalNavProps) {
     const [isScrolled, setIsScrolled] = useState(false)
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+    const [showThemeControls, setShowThemeControls] = useState(false)
+    const { mode } = useProfessionalTheme()
 
     useEffect(() => {
         const handleScroll = () => {
-            setIsScrolled(window.scrollY > 50)
+            setIsScrolled(window.scrollY > 20)
         }
         window.addEventListener('scroll', handleScroll)
         return () => window.removeEventListener('scroll', handleScroll)
@@ -43,65 +42,89 @@ export function ProfessionalNav({ username, sections = ['About', 'Projects', 'Ex
 
     return (
         <motion.nav
-            // ... (props)
-            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled
-                ? 'bg-white/95 backdrop-blur-sm shadow-md border-b-2 border-yellow-400'
-                : 'bg-white/80 backdrop-blur-sm'
+            initial={{ y: -100 }}
+            animate={{ y: 0 }}
+            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b ${isScrolled || isMobileMenuOpen
+                ? 'bg-background/95 backdrop-blur-md shadow-sm border-border/50 py-4'
+                : 'bg-transparent border-transparent py-6'
                 }`}
         >
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex items-center justify-between h-16">
+            <div className="container mx-auto px-6">
+                <div className="flex items-center justify-between">
+                    {/* Left: Logo & Score */}
                     <div className="flex items-center gap-6">
-                        {/* Logo */}
                         <button
                             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                            className="text-xl font-serif font-bold text-slate-900 hover:text-yellow-600 transition-colors"
+                            className="hover:opacity-80 transition-opacity"
                         >
-                            {username}'s Portfolio
+                            <FoliumLogo variant={mode === 'dark' ? 'white' : 'default'} className="text-xl" />
                         </button>
 
-                        {/* Score Badge */}
                         {portfolioScore && isOwner && (
-                            <ScoreBadgeWithTooltip
-                                score={portfolioScore.overall}
-                                categories={portfolioScore.categories}
-                                size="sm"
-                                align="left"
-                            />
+                            <div className="hidden sm:block">
+                                <ScoreBadgeWithTooltip
+                                    score={portfolioScore.overall}
+                                    categories={portfolioScore.categories}
+                                    size="sm"
+                                    align="left"
+                                />
+                            </div>
                         )}
                     </div>
 
-                    {/* ... (rest of nav) */}
+                    {/* Right: Navigation & Controls */}
+                    <div className="flex items-center gap-6">
+                        {/* Desktop Links */}
+                        <div className="hidden md:flex items-center gap-8">
+                            {sections.map((section) => (
+                                <button
+                                    key={section}
+                                    onClick={() => scrollToSection(section)}
+                                    className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors relative group"
+                                >
+                                    {section}
+                                    <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
+                                </button>
+                            ))}
+                        </div>
 
-                    {/* Desktop Navigation */}
-                    <div className="hidden md:flex items-center gap-8">
-                        {sections.map((section) => (
+                        {/* Theme Contols Toggle */}
+                        <div className="relative">
                             <button
-                                key={section}
-                                onClick={() => scrollToSection(section)}
-                                className="text-slate-700 hover:text-yellow-600 transition-colors font-medium relative group"
+                                onClick={() => setShowThemeControls(!showThemeControls)}
+                                className={`p-2 rounded-full transition-all ${showThemeControls ? 'bg-primary text-white rotate-90' : 'bg-secondary/10 text-secondary hover:bg-secondary/20'}`}
+                                aria-label="Theme Settings"
                             >
-                                {section}
-                                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-yellow-400 group-hover:w-full transition-all duration-300" />
+                                <Settings className="w-5 h-5" />
                             </button>
-                        ))}
+
+                            {showThemeControls && (
+                                <div className="absolute top-full right-0 mt-4 origin-top-right">
+                                    <ThemeControls />
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Dashboard Link */}
                         {isOwner && (
                             <a
                                 href="/dashboard"
-                                className="text-slate-700 hover:text-yellow-600 transition-colors font-medium flex items-center gap-1"
+                                className="hidden md:flex text-sm font-medium text-muted-foreground hover:text-foreground transition-colors items-center gap-2 px-4 py-2 rounded-full bg-secondary/10 hover:bg-secondary/20"
                             >
                                 ← Dashboard
                             </a>
                         )}
-                    </div>
 
-                    {/* Mobile Menu Button */}
-                    <button
-                        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                        className="md:hidden text-slate-900 p-2"
-                    >
-                        {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-                    </button>
+
+
+                        {/* Mobile Menu Button */}
+                        <button
+                            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                            className="md:hidden p-2 text-foreground"
+                        >
+                            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                        </button>
+                    </div>
                 </div>
 
                 {/* Mobile Menu */}
@@ -110,17 +133,28 @@ export function ProfessionalNav({ username, sections = ['About', 'Projects', 'Ex
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="md:hidden py-4 border-t-2 border-yellow-400"
+                        className="md:hidden pt-4 pb-6 border-t border-border mt-4"
                     >
-                        {sections.map((section) => (
-                            <button
-                                key={section}
-                                onClick={() => scrollToSection(section)}
-                                className="block w-full text-left px-4 py-3 text-slate-700 hover:text-yellow-600 hover:bg-slate-50 transition-all font-medium"
-                            >
-                                {section}
-                            </button>
-                        ))}
+                        <div className="flex flex-col space-y-2">
+                            {sections.map((section) => (
+                                <button
+                                    key={section}
+                                    onClick={() => scrollToSection(section)}
+                                    className="block w-full text-left px-4 py-3 text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all rounded-lg font-medium"
+                                >
+                                    {section}
+                                </button>
+                            ))}
+
+                            {isOwner && (
+                                <a
+                                    href="/dashboard"
+                                    className="block w-full text-left px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-secondary/10 transition-all rounded-lg font-medium"
+                                >
+                                    ← Back to Dashboard
+                                </a>
+                            )}
+                        </div>
                     </motion.div>
                 )}
             </div>

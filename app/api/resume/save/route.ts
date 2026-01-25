@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
         if (data.personalInfo) {
             await User.findByIdAndUpdate(mongoUser._id, {
                 $set: {
-                    tagline: data.personalInfo.bio?.substring(0, 100) || 'Software Developer',
+                    tagline: data.personalInfo.tagline || data.personalInfo.bio?.substring(0, 200) || 'Software Developer',
                     bio: data.personalInfo.bio,
                     location: data.personalInfo.location,
                     socialLinks: data.personalInfo.socialLinks?.map((l: any) => ({
@@ -87,6 +87,7 @@ export async function POST(req: NextRequest) {
         }
 
         // 5. Add Projects
+        let createdProjectIds: string[] = []
         if (data.projects && Array.isArray(data.projects)) {
             const projectDocs = data.projects.map((proj: any) => {
                 const slug = (proj.name || proj.title)
@@ -105,9 +106,12 @@ export async function POST(req: NextRequest) {
                     liveUrl: proj.link || proj.liveUrl,
                     githubUrl: proj.githubUrl,
                     category: 'other',
+                    // Mark for background generation
+                    imageGenerationStatus: 'pending'
                 }
             })
-            await Project.insertMany(projectDocs)
+            const insertedProjects = await Project.insertMany(projectDocs)
+            createdProjectIds = insertedProjects.map(p => p._id.toString())
         }
 
         // 6. Add Skills
@@ -122,7 +126,7 @@ export async function POST(req: NextRequest) {
             await Skill.insertMany(skillDocs)
         }
 
-        return NextResponse.json({ success: true })
+        return NextResponse.json({ success: true, projectIds: createdProjectIds })
     } catch (error) {
         console.error('Error saving to MongoDB:', error)
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

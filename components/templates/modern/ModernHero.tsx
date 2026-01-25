@@ -21,16 +21,28 @@ export function ModernHero({ name, tagline, bio, avatar, nextSectionId, isOwner,
     }
 
     return (
-        <section className="min-h-screen relative bg-modern-tertiary text-modern-primary overflow-hidden pt-24 pb-12 flex flex-col justify-between">
+        <section className="min-h-screen relative bg-modern-tertiary dark:bg-[#111] text-modern-primary dark:text-white overflow-hidden pt-24 pb-12 flex flex-col justify-between">
 
             <div className="container mx-auto px-4 md:px-8 h-full flex-1 flex flex-col justify-center">
                 <div className="flex flex-col lg:flex-row h-full">
 
                     {/* Left Vertical Text */}
-                    <div className="hidden lg:flex flex-col justify-start w-24 pt-20">
-                        <span className="text-sm text-modern-secondary uppercase tracking-wider font-medium transform -rotate-180" style={{ writingMode: 'vertical-rl' }}>
-                            {tagline || 'Product Designer'}
-                        </span>
+                    <div className="hidden lg:flex flex-col justify-start absolute left-0 top-24 h-[calc(100%-6rem)] w-20 overflow-hidden opacity-20 select-none z-0">
+                        <motion.div
+                            animate={{ y: ["-50%", "0%"] }}
+                            transition={{
+                                repeat: Infinity,
+                                duration: 200,
+                                ease: "linear"
+                            }}
+                            className="flex flex-col items-center"
+                        >
+                            {[0, 1].map((i) => (
+                                <span key={i} className="text-xl font-medium text-modern-secondary dark:text-gray-500 uppercase tracking-[0.3em] whitespace-nowrap py-12" style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}>
+                                    {tagline || 'PRODUCT DESIGNER • UI/UX EXPERT • CREATIVE DEVELOPER'} {tagline ? '• ' : '• '}
+                                </span>
+                            ))}
+                        </motion.div>
                     </div>
 
                     {/* Main Content Area */}
@@ -41,12 +53,12 @@ export function ModernHero({ name, tagline, bio, avatar, nextSectionId, isOwner,
                             {/* Stats */}
                             <div className="flex gap-16">
                                 <div>
-                                    <h3 className="text-3xl font-medium text-modern-primary">+200</h3>
-                                    <p className="text-xs text-modern-secondary mt-1">Project completed</p>
+                                    <h3 className="text-3xl font-medium text-modern-primary dark:text-white">+200</h3>
+                                    <p className="text-xs text-modern-secondary dark:text-gray-400 mt-1">Project completed</p>
                                 </div>
                                 <div>
-                                    <h3 className="text-3xl font-medium text-modern-primary">+50</h3>
-                                    <p className="text-xs text-modern-secondary mt-1">Startup raised</p>
+                                    <h3 className="text-3xl font-medium text-modern-primary dark:text-white">+50</h3>
+                                    <p className="text-xs text-modern-secondary dark:text-gray-400 mt-1">Startup raised</p>
                                 </div>
                             </div>
 
@@ -64,7 +76,7 @@ export function ModernHero({ name, tagline, bio, avatar, nextSectionId, isOwner,
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
                                     transition={{ delay: 0.5, duration: 0.8 }}
-                                    className="text-lg text-modern-primary mt-6 pl-2"
+                                    className="text-lg text-modern-primary dark:text-gray-200 mt-6 pl-2"
                                 >
                                     — It's <span className="font-medium">{name}</span> {bio?.split('.')[0] || 'a design wizard'}
                                 </motion.p>
@@ -72,10 +84,10 @@ export function ModernHero({ name, tagline, bio, avatar, nextSectionId, isOwner,
                         </div>
 
                         {/* Right: Image */}
-                        <div className="lg:col-span-5 relative h-[600px] w-full bg-gray-200 lg:mt-0 mt-8 rounded-lg overflow-hidden grayscale hover:grayscale-0 transition-all duration-700 ease-in-out">
+                        <div className="lg:col-span-5 relative h-[600px] w-full bg-gray-200 dark:bg-neutral-800 lg:mt-0 mt-8 rounded-lg overflow-hidden grayscale hover:grayscale-0 transition-all duration-700 ease-in-out">
                             {/* Book Call Floating Link (Desktop) */}
                             <div className="absolute top-0 right-0 z-10 p-6 hidden lg:block">
-                                <a href="#contact" className="flex items-center gap-2 text-sm font-medium border-b border-modern-primary pb-0.5 hover:opacity-70 transition-opacity">
+                                <a href="#contact" className="flex items-center gap-2 text-sm font-medium border-b border-modern-primary dark:border-white pb-0.5 hover:opacity-70 transition-opacity">
                                     Book A Call <ArrowUpRight className="w-4 h-4" />
                                 </a>
                             </div>
@@ -89,7 +101,7 @@ export function ModernHero({ name, tagline, bio, avatar, nextSectionId, isOwner,
                                     priority
                                 />
                             ) : (
-                                <div className="w-full h-full bg-neutral-200 flex items-center justify-center text-neutral-400">
+                                <div className="w-full h-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-neutral-400">
                                     No Image
                                 </div>
                             )}

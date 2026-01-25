@@ -1,14 +1,9 @@
-/**
- * Creative Template - Navigation Header
- * Cyberpunk neon aesthetic with pink/cyan gradients
- */
-
 'use client'
 
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
-
+import { FoliumLogo } from '@/components/FoliumLogo'
 import { ScoreBadgeWithTooltip } from '@/components/ScoreBadge'
 import { PortfolioScore } from '@/lib/portfolio-score'
 
@@ -55,9 +50,9 @@ export function CreativeNav({ username, sections = ['About', 'Projects', 'Experi
                         {/* Logo */}
                         <button
                             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                            className="text-xl font-black bg-gradient-to-r from-pink-500 to-cyan-500 bg-clip-text text-transparent hover:opacity-80 transition-opacity"
+                            className="hover:opacity-80 transition-opacity"
                         >
-                            {username}'s Portfolio
+                            <FoliumLogo variant="white" className="text-xl" />
                         </button>
 
                         {/* Score Badge */}

@@ -9,7 +9,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import Image from 'next/image'
-import { Check, Sparkles, Briefcase, Zap } from 'lucide-react'
+import { Palette, Minus, Zap, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -23,10 +23,12 @@ interface TemplateSelectorProps {
     isUpdating?: boolean
 }
 
-const categoryIcons = {
-    professional: Briefcase,
-    modern: Sparkles,
-    creative: Zap
+const categoryIcons: Record<string, any> = {
+    creative: Palette,
+    minimal: Minus,
+    neon: Zap,
+    professional: Palette, // Fallback for old state if cached
+    modern: Minus // Fallback
 }
 
 export function TemplateSelector({

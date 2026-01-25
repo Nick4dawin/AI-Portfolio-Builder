@@ -109,17 +109,36 @@ export function CreativeProjects({ projects, featured = false }: ProjectsProps) 
                             whileHover={{ y: -10, scale: 1.02 }}
                             className="group relative bg-gradient-to-br from-pink-900/20 to-cyan-900/20 rounded-3xl overflow-hidden border-2 border-pink-500/50 hover:border-cyan-500 transition-all"
                         >
-                            {project.featuredImage && (
-                                <div className="relative h-56 overflow-hidden">
-                                    <Image
-                                        src={project.featuredImage.url}
-                                        alt={project.featuredImage.alt}
-                                        fill
-                                        className="object-cover group-hover:scale-110 transition-transform duration-700"
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
-                                </div>
-                            )}
+                            <div className="relative h-56 overflow-hidden border-b-2 border-pink-500/20">
+                                {project.featuredImage ? (
+                                    <>
+                                        <Image
+                                            src={project.featuredImage.url}
+                                            alt={project.featuredImage.alt}
+                                            fill
+                                            className="object-cover group-hover:scale-110 transition-transform duration-700"
+                                        />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
+                                    </>
+                                ) : (
+                                    <div className={`w-full h-full flex items-center justify-center bg-gradient-to-br ${[
+                                        'from-pink-600 to-purple-600',
+                                        'from-cyan-600 to-blue-600',
+                                        'from-violet-600 to-fuchsia-600',
+                                        'from-emerald-600 to-teal-600',
+                                        'from-rose-600 to-orange-600'
+                                    ][index % 5]}`}>
+                                        {project.imageGenerationStatus === 'generating' || project.imageGenerationStatus === 'pending' ? (
+                                            <div className="flex flex-col items-center gap-2">
+                                                <div className="animate-spin h-6 w-6 border-2 border-cyan-400 border-t-transparent rounded-full shadow-[0_0_10px_rgba(6,182,212,0.8)]" />
+                                                <span className="text-cyan-300 text-xs font-bold animate-pulse tracking-widest">DESIGNING_</span>
+                                            </div>
+                                        ) : (
+                                            <span className="text-white/20 text-4xl font-black">{project.title.charAt(0)}</span>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
 
                             <div className="p-6">
                                 {project.category && (

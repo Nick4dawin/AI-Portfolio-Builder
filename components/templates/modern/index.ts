@@ -14,23 +14,23 @@ import { ModernNav } from './ModernNav'
 export const modernTemplate: Template = {
     metadata: {
         id: 'modern',
-        name: 'Modern',
-        description: 'Contemporary and sleek design with glassmorphism effects and vibrant gradients',
+        name: 'Minimal',
+        description: 'Clean, simple, and distraction-free design that puts your content first',
         thumbnail: '/templates/modern-thumb.jpg',
-        category: 'modern',
+        category: 'minimal',
         preview: '/templates/modern-preview.jpg',
         colors: {
-            primary: '#8b5cf6', // Purple
-            secondary: '#14b8a6', // Teal
-            accent: '#a78bfa', // Light Purple
-            background: '#0f172a' // Dark Slate
+            primary: '#0f172a', // Slate 900
+            secondary: '#64748b', // Slate 500
+            accent: '#e2e8f0', // Slate 200
+            background: '#ffffff'
         },
         features: [
-            'Glassmorphism effects',
-            'Vibrant gradient backgrounds',
-            'Card-based layouts',
-            'Modern typography',
-            'Smooth animations'
+            'Clean whitespace',
+            'Monochrome palette',
+            'Simple typography',
+            'Focus on content',
+            'Subtle interactions'
         ]
     },
     components: {

@@ -8,7 +8,11 @@ export interface IProject extends Document {
     slug: string
     shortDescription: string
     fullDescription?: string
-    featuredImageUrl?: string
+    featuredImage?: {
+        url: string
+        alt: string
+    }
+    imageGenerationStatus?: 'idle' | 'generating' | 'completed' | 'failed' | 'pending'
     technologies: string[]
     liveUrl?: string
     githubUrl?: string
@@ -49,8 +53,14 @@ const ProjectSchema = new Schema<IProject>(
         fullDescription: {
             type: String,
         },
-        featuredImageUrl: {
+        featuredImage: {
+            url: String,
+            alt: String
+        },
+        imageGenerationStatus: {
             type: String,
+            enum: ['idle', 'generating', 'completed', 'failed', 'pending'],
+            default: 'idle'
         },
         technologies: [
             {
