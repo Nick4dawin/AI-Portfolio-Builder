@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
-import { writeFile, mkdir } from 'fs/promises'
-import { join } from 'path'
+
 
 export async function POST(req: NextRequest) {
     try {
@@ -18,23 +17,11 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'No file provided' }, { status: 400 })
         }
 
-        // Create uploads directory if it doesn't exist
-        const uploadsDir = join(process.cwd(), 'public', 'uploads', userId, 'logos')
-        await mkdir(uploadsDir, { recursive: true })
-
-        // Generate unique filename
-        const timestamp = Date.now()
-        // Sanitize filename to remove spaces and special chars
-        const safeName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_')
-        const filename = `logo-${timestamp}-${safeName}`
-        const filepath = join(uploadsDir, filename)
-
-        // Save file
+        // Convert to Base64
         const buffer = await file.arrayBuffer()
-        await writeFile(filepath, Buffer.from(buffer))
-
-        // Generate URL path
-        const url = `/uploads/${userId}/logos/${filename}`
+        const base64 = Buffer.from(buffer).toString('base64')
+        const mimeType = file.type || 'image/png'
+        const url = `data:${mimeType};base64,${base64}`
 
         return NextResponse.json({ success: true, url })
     } catch (error) {

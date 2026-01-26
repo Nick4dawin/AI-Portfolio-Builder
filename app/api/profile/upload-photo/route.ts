@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
-import { writeFile, mkdir } from 'fs/promises'
-import { join } from 'path'
+
 import { connectDB } from '@/lib/mongodb'
 import User from '@/lib/models/User'
 
@@ -20,23 +19,13 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'No photo provided' }, { status: 400 })
         }
 
-        // Create uploads directory if it doesn't exist
-        const uploadsDir = join(process.cwd(), 'public', 'uploads', userId)
-        await mkdir(uploadsDir, { recursive: true })
-
-        // Generate unique filename
-        const timestamp = Date.now()
-        const filename = `avatar-${timestamp}.${photo.name.split('.').pop()}`
-        const filepath = join(uploadsDir, filename)
-
-        // Save file
+        // Convert to Base64
         const buffer = await photo.arrayBuffer()
-        await writeFile(filepath, Buffer.from(buffer))
+        const base64 = Buffer.from(buffer).toString('base64')
+        const mimeType = photo.type || 'image/jpeg'
+        const avatarUrl = `data:${mimeType};base64,${base64}`
 
-        // Generate URL path
-        const avatarUrl = `/uploads/${userId}/${filename}`
-
-        // Update user's profile with avatar URL
+        // Update user's profile with avatar URL (Base64)
         await connectDB()
         await User.findOneAndUpdate(
             { clerkUserId: userId },
